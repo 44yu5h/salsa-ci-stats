@@ -7,7 +7,7 @@ For testing, one can opt-in to register their Salsa CI pipelines in the followin
 ```yaml
 include:
   - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
-  - https://salsa.debian.org/44yu5h/ci-dashboard/-/raw/main/register-pipeline-from-salsa-ci.yml
+  - https://salsa.debian.org/44yu5h/ci-dashboard/raw/main/register-salsa-ci-pipeline.yml
 ```
 
 This will register the pipeline from the `extract-source` job and should be visbile on the Dashboard within 2 hours of finishing of the pipeline.
