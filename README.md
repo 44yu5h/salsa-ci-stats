@@ -1,50 +1,41 @@
-# Vite & HeroUI Template
+# Salsa CI Dashboard (WIP)
 
-This is a template for creating applications using Vite and HeroUI (v2).
+The dashbaord lives at https://44yu5h.pages.debian.net/ci-dashboard/ for now and is currently under development.
 
-[Try it on CodeSandbox](https://githubbox.com/frontio-ai/vite-template)
+For testing, one can opt-in to register their Salsa CI pipelines in the following way:
 
-## Technologies Used
-
-- [Vite](https://vitejs.dev/guide/)
-- [HeroUI](https://heroui.com)
-- [Tailwind CSS](https://tailwindcss.com)
-- [Tailwind Variants](https://tailwind-variants.org)
-- [TypeScript](https://www.typescriptlang.org)
-- [Framer Motion](https://www.framer.com/motion)
-
-## How to Use
-
-To clone the project, run the following command:
-
-```bash
-git clone https://github.com/frontio-ai/vite-template.git
+```yaml
+include:
+  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
+  - https://salsa.debian.org/44yu5h/ci-dashboard/-/raw/main/register-pipeline-from-salsa-ci.yml
 ```
 
-### Install dependencies
+This will register the pipeline from the `extract-source` job and should be visbile on the Dashboard within 2 hours of finishing of the pipeline.
 
-You can use one of them `npm`, `yarn`, `pnpm`, `bun`, Example using `npm`:
+Another way of registering would be to use [this]() script
+
+Suggestion are welcome either at [#413](https://salsa.debian.org/salsa-ci-team/pipeline/-/issues/413) or on [salsa-ci](https://wiki.debian.org/Teams/SalsaCI) matrix channel
+
+The backend for this dashboard is [here](https://salsa.debian.org/44yu5h/salsa-ci-dashboard-backend) and is hosted on Render. The job of the backend is to collect, process and store packages, pipelines, and jobs' data from Salsa CI, and then serve it to the frontend through a RESTful API.
+
+### Development Setup
+
+1. Clone the repository
 
 ```bash
+git clone https://salsa.debian.org/44yu5h/ci-dashboard.git
+cd ci-dashboard
+```
+
+2. Install dependencies
+
+```
 npm install
 ```
 
-### Run the development server
+3. Copy `.env.example` to `.env` and populate it.
+4. Start the dev server
 
-```bash
+```
 npm run dev
 ```
-
-### Setup pnpm (optional)
-
-If you are using `pnpm`, you need to add the following code to your `.npmrc` file:
-
-```bash
-public-hoist-pattern[]=*@heroui/*
-```
-
-After modifying the `.npmrc` file, you need to run `pnpm install` again to ensure that the dependencies are installed correctly.
-
-## License
-
-Licensed under the [MIT license](https://github.com/frontio-ai/vite-template/blob/main/LICENSE).
