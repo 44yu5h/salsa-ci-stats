@@ -16,9 +16,11 @@ import {
   jobsAPI,
   pipelinesAPI,
   packagesAPI,
+  jobTypesAPI,
   type Job,
   type Pipeline,
   type Package,
+  type JobType,
 } from '@/services/api';
 import JobCard from '@/components/JobCard';
 import PackageCard from '@/components/PackageCard';
@@ -66,9 +68,9 @@ export default function IndexPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [uniqueJobsRes, allJobsRes, pipelinesRes, packagesRes] =
+      const [jobTypesRes, allJobsRes, pipelinesRes, packagesRes] =
         await Promise.all([
-          jobsAPI.getUniqueJobs(),
+          jobTypesAPI.getAll(),
           jobsAPI.getAllJobs(),
           pipelinesAPI.getList(),
           packagesAPI.getList(),
@@ -78,15 +80,15 @@ export default function IndexPage() {
       const jobCounts: Record<string, number> = {};
 
       allJobsRes.data.forEach((job: Job) => {
-        jobCounts[job.name] = (jobCounts[job.name] || 0) + 1;
+        const jobName = job.job_name || job.name;
+
+        jobCounts[jobName] = (jobCounts[jobName] || 0) + 1;
       });
 
-      const uniqueJobsWithCounts = uniqueJobsRes.data.map(
-        (job: { name: string }) => ({
-          name: job.name,
-          count: jobCounts[job.name] || 0,
-        })
-      );
+      const uniqueJobsWithCounts = jobTypesRes.data.map((jobType: JobType) => ({
+        name: jobType.name,
+        count: jobCounts[jobType.name] || 0,
+      }));
 
       setUniqueJobs(uniqueJobsWithCounts);
       setAllJobs(allJobsRes.data);

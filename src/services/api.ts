@@ -14,6 +14,7 @@ export interface Job {
   pipeline_id: number;
   project_id: number;
   name: string;
+  job_name?: string;
   status: string;
   stage: string;
   started_at: string;
@@ -54,8 +55,17 @@ export interface Package {
   updated_at: string;
 }
 
+export interface JobType {
+  id: number;
+  name: string;
+  origin: 'external' | 'salsaci';
+  stage: string | null;
+  description: string | null;
+  is_critical: boolean;
+}
+
 export const jobsAPI = {
-  getUniqueJobs: () => api.get<{ name: string }[]>('/jobs/list'),
+  getUniqueJobs: () => api.get<{ name: string }[]>('/job-types'),
   getPackagesByJobName: (jobName: string) =>
     api.get<Package[]>(`/jobs/name/${jobName}/packages`),
   getJobsByPipeline: (pipelineId: number) =>
@@ -76,6 +86,13 @@ export const pipelinesAPI = {
 export const packagesAPI = {
   getList: () => api.get<Package[]>('/packages/list'),
   getById: (packageId: number) => api.get<Package>(`/packages/${packageId}`),
+};
+
+export const jobTypesAPI = {
+  getAll: () => api.get<JobType[]>('/job-types'),
+  getByOrigin: (origin: string) =>
+    api.get<JobType[]>(`/job-types/origin/${origin}`),
+  getByName: (name: string) => api.get<JobType>(`/job-types/${name}`),
 };
 
 export default api;

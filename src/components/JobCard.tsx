@@ -28,7 +28,7 @@ export default function JobCard({
       <CardHeader className='flex justify-between'>
         <div>
           <h4 className='text-large font-semibold'>
-            {job.name}
+            {job.job_name}
             {job.job_id && (
               <span className='ml-2 text-small text-default-500'>
                 #{job.job_id}
