@@ -10,7 +10,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Urbanist', 'system-ui', 'sans-serif'], // Alt: Quicksand, Outfit, Poppins, Jost, Mulish, Urbanist
         mono: ['JetBrains Mono', 'monospace'],
       },
     },
