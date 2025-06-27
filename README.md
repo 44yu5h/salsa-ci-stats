@@ -12,7 +12,7 @@ include:
 
 This will register the pipeline from the `extract-source` job and should be visbile on the Dashboard within 2 hours of finishing of the pipeline.
 
-Another way of registering would be to use [this]() script
+Another way of registering pipelines would be to use the script in [the yaml config](https://salsa.debian.org/44yu5h/ci-dashboard/blob/main/register-salsa-ci-pipeline.yml) either in a job or manually on a local terminal.
 
 Suggestion are welcome either at [#413](https://salsa.debian.org/salsa-ci-team/pipeline/-/issues/413) or on [salsa-ci](https://wiki.debian.org/Teams/SalsaCI) matrix channel
 
