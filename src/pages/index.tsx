@@ -12,6 +12,8 @@ import {
   Chip,
 } from '@heroui/react';
 
+import '@/styles/background.css';
+
 import {
   jobsAPI,
   pipelinesAPI,
@@ -370,8 +372,8 @@ export default function IndexPage() {
   }
 
   return (
-    <div className='min-h-screen bg-background'>
-      <Navbar className='border-b border-divider' maxWidth='full'>
+    <div className='min-h-screen bg-periwinkle-light'>
+      <Navbar className='bg-transparent' maxWidth='full'>
         <NavbarBrand>
           <button
             className='flex items-center gap-3 focus:outline-none'
