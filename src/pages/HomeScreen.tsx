@@ -1,4 +1,3 @@
-import '@/styles/background.css';
 import NavigationBar from '@/components/NavigationBar';
 
 export default function HomeScreen() {

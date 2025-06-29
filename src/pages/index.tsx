@@ -8,8 +8,6 @@ import {
   Chip,
 } from '@heroui/react';
 
-import '@/styles/background.css';
-
 import {
   jobsAPI,
   pipelinesAPI,
