@@ -64,6 +64,14 @@ export interface JobType {
   is_critical: boolean;
 }
 
+export interface DashboardStats {
+  jobsCount: number;
+  jobTypesCount: number;
+  pipelinesCount: number;
+  packagesCount: number;
+  successRate: number;
+}
+
 export const jobsAPI = {
   getUniqueJobs: () => api.get<{ name: string }[]>('/job-types'),
   getPackagesByJobName: (jobName: string) =>
@@ -93,6 +101,10 @@ export const jobTypesAPI = {
   getByOrigin: (origin: string) =>
     api.get<JobType[]>(`/job-types/origin/${origin}`),
   getByName: (name: string) => api.get<JobType>(`/job-types/${name}`),
+};
+
+export const statsAPI = {
+  getDashboardStats: () => api.get<DashboardStats>('/stats/dashboard'),
 };
 
 export default api;
