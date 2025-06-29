@@ -4,10 +4,6 @@ import {
   CardBody,
   Spinner,
   Button,
-  Navbar,
-  NavbarBrand,
-  NavbarContent,
-  NavbarItem,
   ButtonGroup,
   Chip,
 } from '@heroui/react';
@@ -24,11 +20,10 @@ import {
   type Package,
   type JobType,
 } from '@/services/api';
+import NavigationBar from '@/components/NavigationBar';
 import JobCard from '@/components/JobCard';
 import PackageCard from '@/components/PackageCard';
 import PipelineCard from '@/components/PipelineCard';
-import { ThemeSwitch } from '@/components/theme-switch';
-import Logo from '@/assets/salsa-b.svg';
 
 export default function IndexPage() {
   const [activeTab, setActiveTab] = useState('unique-jobs');
@@ -373,24 +368,7 @@ export default function IndexPage() {
 
   return (
     <div className='min-h-screen bg-periwinkle-light'>
-      <Navbar className='bg-transparent' maxWidth='full'>
-        <NavbarBrand>
-          <button
-            className='flex items-center gap-3 focus:outline-none'
-            type='button'
-            onClick={() => window.location.reload()}
-          >
-            <img alt='Logo' className='h-8 w-8' src={Logo} />
-            <h1 className='text-2xl font-bold'>Salsa CI Dashboard</h1>
-          </button>
-        </NavbarBrand>
-        <NavbarContent justify='end'>
-          <NavbarItem>
-            <ThemeSwitch />
-          </NavbarItem>
-        </NavbarContent>
-      </Navbar>
-
+      <NavigationBar />
       <div className='container mx-auto px-6 py-12'>
         {currentView === 'main' && renderTabNavigation()}
 
