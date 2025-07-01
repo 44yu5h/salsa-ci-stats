@@ -12,6 +12,7 @@ interface CustomCardProps {
   description?: string;
   children?: ReactNode;
   actions?: ActionButtonProps[];
+  headerContent?: ReactNode; // any additional content in the header
 }
 
 export default function CustomCard({
@@ -20,6 +21,7 @@ export default function CustomCard({
   description,
   children,
   actions,
+  headerContent,
 }: CustomCardProps) {
   return (
     <div className='container mx-auto px-6 py-12'>
@@ -32,6 +34,8 @@ export default function CustomCard({
                 <p className='text-xl font-bold text-slate-900'>{title}</p>
                 <p className='text-slate-600 text-sm'>{description}</p>
               </div>
+              {/* Header actions */}
+              {headerContent && <div>{headerContent}</div>}
               {actions && (
                 <div className='flex gap-2 align-middle'>
                   {actions.map((action, index) => (
