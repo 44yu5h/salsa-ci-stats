@@ -135,14 +135,7 @@ export default function HomeScreen() {
 
           {/* Pipeline Stats Graph: 3/4 width */}
           <div className='col-span-3'>
-            <CustomCard
-              title='Pipeline Stats'
-              description='Pipeline activity over time'
-            >
-              <div className='min-h-[400px] w-full'>
-                <PipelineStatsGraph />
-              </div>
-            </CustomCard>
+            <PipelineStatsGraph />
           </div>
         </div>
 

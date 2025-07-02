@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Select, SelectItem, Spinner } from '@heroui/react';
 import { ResponsiveLine } from '@nivo/line';
 import { statsAPI } from '@/services/api';
+import CustomCard from '@/components/ui/CustomCard';
 
 interface PipelineStatsPoint {
   date: string;
@@ -90,23 +91,28 @@ const PipelineStatsGraph = () => {
   };
 
   return (
-    <div className='w-full h-full'>
-      <div className='flex justify-end mb-4'>
-        <Select
-          size='sm'
-          label='Duration'
-          radius='full'
-          defaultSelectedKeys={[selectedDuration]}
-          value={selectedDuration}
-          className='w-40'
-          onChange={handleDurationChange}
-        >
-          {DURATION_OPTIONS.map((option) => (
-            <SelectItem key={option.key}>{option.label}</SelectItem>
-          ))}
-        </Select>
-      </div>
-
+    <CustomCard
+      title='Pipeline Stats'
+      description='Pipeline activity over time'
+      headerContent={
+        <div className='flex justify-end'>
+          <Select
+            size='sm'
+            label='Duration'
+            style={{ padding: '0 25px' }}
+            radius='full'
+            defaultSelectedKeys={[selectedDuration]}
+            value={selectedDuration}
+            className='w-40'
+            onChange={handleDurationChange}
+          >
+            {DURATION_OPTIONS.map((option) => (
+              <SelectItem key={option.key}>{option.label}</SelectItem>
+            ))}
+          </Select>
+        </div>
+      }
+    >
       <div className='h-[350px] w-full'>
         {loading ? (
           <div className='flex items-center justify-center h-full'>
@@ -202,7 +208,7 @@ const PipelineStatsGraph = () => {
           />
         )}
       </div>
-    </div>
+    </CustomCard>
   );
 };
 
