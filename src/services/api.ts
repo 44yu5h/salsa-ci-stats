@@ -72,6 +72,13 @@ export interface DashboardStats {
   successRate: number;
 }
 
+export interface PipelineStats {
+  date: string;
+  total: number;
+  passed: number;
+  failed: number;
+}
+
 export const jobsAPI = {
   getUniqueJobs: () => api.get<{ name: string }[]>('/job-types'),
   getPackagesByJobName: (jobName: string) =>
@@ -105,6 +112,8 @@ export const jobTypesAPI = {
 
 export const statsAPI = {
   getDashboardStats: () => api.get<DashboardStats>('/stats/dashboard'),
+  getPipelineStats: (duration: string) =>
+    api.get<PipelineStats[]>('/stats/pipelines?duration=' + duration),
 };
 
 export default api;

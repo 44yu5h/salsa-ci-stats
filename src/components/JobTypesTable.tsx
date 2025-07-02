@@ -1,6 +1,6 @@
 import type { JobType } from '@/services/api';
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   Table,
   TableHeader,

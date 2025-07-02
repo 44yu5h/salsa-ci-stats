@@ -5,6 +5,7 @@ import NavigationBar from '@/components/NavigationBar';
 import CustomCard from '@/components/ui/CustomCard';
 import JobTypesTable from '@/components/JobTypesTable';
 import JobTypesFilter from '@/components/JobTypesFilter';
+import PipelineStatsGraph from '@/components/PipelineStatsGraph';
 import { statsAPI, jobTypesAPI, type JobType } from '@/services/api';
 
 export default function HomeScreen() {
@@ -132,13 +133,14 @@ export default function HomeScreen() {
             </CustomCard>
           </div>
 
-          {/* Blank Card: 3/4 width */}
+          {/* Pipeline Stats Graph: 3/4 width */}
           <div className='col-span-3'>
-            <CustomCard title='Pipeline Stats' description='Coming soon'>
-              <div className='min-h-[400px] flex items-center justify-center'>
-                <p className='text-default-500'>
-                  Data visualization will appear here
-                </p>
+            <CustomCard
+              title='Pipeline Stats'
+              description='Pipeline activity over time'
+            >
+              <div className='min-h-[400px] w-full'>
+                <PipelineStatsGraph />
               </div>
             </CustomCard>
           </div>
