@@ -35,7 +35,7 @@ export default function CustomCard({
                 <p className='text-slate-600 text-sm'>{description}</p>
               </div>
               {/* Header actions */}
-              {headerContent && <div>{headerContent}</div>}
+              {headerContent}
               {actions && (
                 <div className='flex gap-2 align-middle'>
                   {actions.map((action, index) => (

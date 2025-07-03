@@ -21,35 +21,20 @@ export default {
       themes: {
         light: {
           colors: {
-            primary: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              200: '#bfdbfe',
-              300: '#93c5fd',
-              400: '#60a5fa',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              800: '#1e40af',
-              900: '#1e3a8a',
-              DEFAULT: '#3b82f6',
+            primary: { DEFAULT: '#2a2a33' },
+            tint: {
+              light: '#EEF1D9',
+              dark: '#B7C17A',
+              DEFAULT: '#D7ED74',
             },
           },
         },
         dark: {
           colors: {
-            primary: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              200: '#bfdbfe',
-              300: '#93c5fd',
-              400: '#60a5fa',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              800: '#1e40af',
-              900: '#1e3a8a',
-              DEFAULT: '#3b82f6',
+            primary: { DEFAULT: '#e9e9ea' },
+            tint: {
+              light: '#2b2f17',
+              DEFAULT: '#96a551',
             },
           },
         },

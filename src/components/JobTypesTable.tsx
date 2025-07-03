@@ -20,11 +20,6 @@ interface JobTypesTableProps {
   originFilter: 'all' | 'salsaci' | 'external';
 }
 
-const originColors = {
-  salsaci: 'primary',
-  external: 'default',
-} as const;
-
 export default function JobTypesTable({
   jobTypes,
   loading = false,
@@ -99,8 +94,8 @@ export default function JobTypesTable({
               </TableCell>
               <TableCell>
                 <Chip
-                  className='text-small'
-                  color={originColors[item.origin]}
+                  className={`text-small ${item.origin === 'salsaci' ? 'bg-tint-light' : ''}`}
+                  color='default'
                   size='sm'
                   variant='flat'
                 >

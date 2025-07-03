@@ -18,7 +18,7 @@ export default function JobTypesFilter({
   jobTypes,
 }: JobTypesFilterProps) {
   return (
-    <div className='flex flex-col gap-4'>
+    <div className='flex flex-col gap-4 justify-center'>
       <div className='flex justify-between gap-3 items-end'>
         <Input
           isClearable
@@ -33,14 +33,12 @@ export default function JobTypesFilter({
         <div className='flex gap-3'>
           <ButtonGroup radius='full'>
             <Button
-              color={originFilter === 'all' ? 'primary' : 'default'}
               variant={originFilter === 'all' ? 'solid' : 'flat'}
               onPress={() => onOriginFilterChange('all')}
             >
               All ({jobTypes.length})
             </Button>
             <Button
-              color={originFilter === 'salsaci' ? 'primary' : 'default'}
               variant={originFilter === 'salsaci' ? 'solid' : 'flat'}
               onPress={() => onOriginFilterChange('salsaci')}
             >
@@ -48,7 +46,6 @@ export default function JobTypesFilter({
               {jobTypes.filter((jt) => jt.origin === 'salsaci').length})
             </Button>
             <Button
-              color={originFilter === 'external' ? 'primary' : 'default'}
               variant={originFilter === 'external' ? 'solid' : 'flat'}
               onPress={() => onOriginFilterChange('external')}
             >
