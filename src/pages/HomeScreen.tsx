@@ -1,10 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Spinner } from '@heroui/react';
 
 import NavigationBar from '@/components/NavigationBar';
 import CustomCard from '@/components/ui/CustomCard';
 import JobTypesTable from '@/components/JobTypesTable';
-import JobTypesFilter from '@/components/JobTypesFilter';
 import PipelineStatsGraph from '@/components/PipelineStatsGraph';
 import { statsAPI, jobTypesAPI, type JobType } from '@/services/api';
 
@@ -19,34 +18,6 @@ export default function HomeScreen() {
   });
   const [jobTypes, setJobTypes] = useState<JobType[]>([]);
   const [jobTypesLoading, setJobTypesLoading] = useState(true);
-  const [filterValue, setFilterValue] = useState('');
-  const [originFilter, setOriginFilter] = useState<
-    'all' | 'salsaci' | 'external'
-  >('salsaci');
-
-  // Calculate filtered count for description
-  const filteredJobTypesCount = useMemo(() => {
-    let filtered = [...jobTypes];
-
-    if (filterValue) {
-      filtered = filtered.filter(
-        (jobType) =>
-          jobType.name.toLowerCase().includes(filterValue.toLowerCase()) ||
-          (jobType.description &&
-            jobType.description
-              .toLowerCase()
-              .includes(filterValue.toLowerCase())) ||
-          (jobType.stage &&
-            jobType.stage.toLowerCase().includes(filterValue.toLowerCase()))
-      );
-    }
-
-    if (originFilter !== 'all') {
-      filtered = filtered.filter((jobType) => jobType.origin === originFilter);
-    }
-
-    return filtered.length;
-  }, [jobTypes, filterValue, originFilter]);
 
   useEffect(() => {
     async function fetchStats() {
@@ -140,27 +111,11 @@ export default function HomeScreen() {
         </div>
 
         {/* Job Types Table */}
-        <CustomCard
-          title='Job Types'
-          description={`Showing ${filteredJobTypesCount} of ${jobTypes.length} job types`}
-          headerContent={
-            <JobTypesFilter
-              filterValue={filterValue}
-              onFilterChange={setFilterValue}
-              originFilter={originFilter}
-              onOriginFilterChange={setOriginFilter}
-              jobTypes={jobTypes}
-            />
-          }
-        >
-          <JobTypesTable
-            jobTypes={jobTypes}
-            loading={jobTypesLoading}
-            onJobTypeClick={handleJobTypeClick}
-            filterValue={filterValue}
-            originFilter={originFilter}
-          />
-        </CustomCard>
+        <JobTypesTable
+          jobTypes={jobTypes}
+          loading={jobTypesLoading}
+          onJobTypeClick={handleJobTypeClick}
+        />
       </div>
     </div>
   );

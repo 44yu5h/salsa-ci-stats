@@ -1,6 +1,6 @@
 import type { JobType } from '@/services/api';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Table,
   TableHeader,
@@ -10,23 +10,30 @@ import {
   TableCell,
   Chip,
   Spinner,
+  Input,
+  Select,
+  SelectItem,
 } from '@heroui/react';
+
+import { SearchIcon } from '@/components/icons';
+import CustomCard from '@/components/ui/CustomCard';
 
 interface JobTypesTableProps {
   jobTypes: JobType[];
   loading?: boolean;
   onJobTypeClick?: (jobTypeName: string) => void;
-  filterValue: string;
-  originFilter: 'all' | 'salsaci' | 'external';
 }
 
 export default function JobTypesTable({
   jobTypes,
   loading = false,
   onJobTypeClick,
-  filterValue,
-  originFilter,
 }: JobTypesTableProps) {
+  const [filterValue, setFilterValue] = useState('');
+  const [originFilter, setOriginFilter] = useState<
+    'all' | 'salsaci' | 'external'
+  >('salsaci');
+
   const filteredItems = useMemo(() => {
     let filtered = [...jobTypes];
 
@@ -52,78 +59,105 @@ export default function JobTypesTable({
     return filtered;
   }, [jobTypes, filterValue, originFilter]);
 
-  return (
-    <div className='p-5 text-medium'>
-      <Table
-        removeWrapper
-        aria-label='Job types table'
-        selectionMode='single'
-        onRowAction={(key) => {
-          const jobType = filteredItems.find((item) => item.id === Number(key));
+  // While loading
+  if (loading) {
+    return (
+      <CustomCard title='Job Types' description='Loading job types..'>
+        <div className='flex justify-center p-6'>
+          <Spinner color='primary' />
+        </div>
+      </CustomCard>
+    );
+  }
 
-          if (jobType && onJobTypeClick) {
-            onJobTypeClick(jobType.name);
-          }
-        }}
-      >
+  return (
+    <CustomCard
+      title='Job Types'
+      description={`Showing ${filteredItems.length} of ${jobTypes.length} job types`}
+      headerContent={
+        <div className='flex gap-4 items-end text-medium'>
+          <Input
+            isClearable
+            radius='full'
+            className='w-full max-w-sm'
+            size='lg'
+            placeholder='Search'
+            startContent={<SearchIcon className='text-slate-500' />}
+            value={filterValue}
+            onValueChange={setFilterValue}
+          />
+          <div>
+            <Select
+              label='Origin'
+              selectedKeys={[originFilter]}
+              size='sm'
+              radius='full'
+              className='w-40'
+              style={{ padding: '0 25px' }}
+              onChange={(e) =>
+                setOriginFilter(
+                  e.target.value as 'all' | 'salsaci' | 'external'
+                )
+              }
+            >
+              <SelectItem key='all'>All</SelectItem>
+              <SelectItem key='salsaci'>Salsa CI</SelectItem>
+              <SelectItem key='external'>External</SelectItem>
+            </Select>
+          </div>
+        </div>
+      }
+    >
+      <Table removeWrapper aria-label='Job Types Table'>
         <TableHeader>
-          <TableColumn key='name' allowsSorting>
-            NAME
-          </TableColumn>
-          <TableColumn key='origin' allowsSorting>
-            ORIGIN
-          </TableColumn>
-          <TableColumn key='stage'>STAGE</TableColumn>
-          <TableColumn key='description'>DESCRIPTION</TableColumn>
-          <TableColumn key='is_critical'>CRITICAL</TableColumn>
+          <TableColumn>NAME</TableColumn>
+          <TableColumn>ORIGIN</TableColumn>
+          <TableColumn>STAGE</TableColumn>
+          <TableColumn>DESCRIPTION</TableColumn>
+          <TableColumn>CRITICAL</TableColumn>
         </TableHeader>
-        <TableBody
-          items={filteredItems}
-          loadingContent={<Spinner />}
-          isLoading={loading}
-          emptyContent={loading ? ' ' : 'No job types found'}
-        >
-          {(item) => (
-            <TableRow key={item.id}>
+        <TableBody emptyContent='No job types found'>
+          {filteredItems.map((jobType) => (
+            <TableRow
+              key={jobType.id}
+              className={`hover:bg-slate-100 transition-colors ${onJobTypeClick ? 'cursor-pointer' : ''}`}
+              onClick={() => onJobTypeClick?.(jobType.name)}
+            >
               <TableCell>
-                <div className='flex flex-col'>
-                  <p className='text-bold text-medium capitalize'>
-                    {item.name}
-                  </p>
-                </div>
-              </TableCell>
-              <TableCell>
-                <Chip
-                  className={`text-small ${item.origin === 'salsaci' ? 'bg-tint-light' : ''}`}
-                  color='default'
-                  size='sm'
-                  variant='flat'
-                >
-                  {item.origin === 'salsaci' ? 'Salsa CI' : 'External'}
-                </Chip>
-              </TableCell>
-              <TableCell>
-                <p className='text-medium'>{item.stage || 'N/A'}</p>
-              </TableCell>
-              <TableCell>
-                <p className='text-medium text-default-400 max-w-xs truncate'>
-                  {item.description || 'No description'}
+                <p className='text-bold text-medium capitalize'>
+                  {jobType.name}
                 </p>
               </TableCell>
               <TableCell>
                 <Chip
-                  className='text-small'
-                  color={item.is_critical ? 'danger' : 'default'}
+                  className={`text-small ${jobType.origin === 'salsaci' ? 'bg-tint-light' : 'bg-slate-200'}`}
+                  color='default'
                   size='sm'
                   variant='flat'
                 >
-                  {item.is_critical ? 'Yes' : 'No'}
+                  {jobType.origin === 'salsaci' ? 'Salsa CI' : 'External'}
+                </Chip>
+              </TableCell>
+              <TableCell className='text-medium'>
+                {jobType.stage || '-'}
+              </TableCell>
+              <TableCell className='text-medium'>
+                {jobType.description || 'No description'}
+              </TableCell>
+              <TableCell>
+                <Chip
+                  className='text-small'
+                  color={jobType.is_critical ? 'danger' : 'default'}
+                  size='sm'
+                  variant='flat'
+                >
+                  {jobType.is_critical ? 'Yes' : 'No'}
                 </Chip>
               </TableCell>
             </TableRow>
-          )}
+          ))}
         </TableBody>
       </Table>
-    </div>
+    </CustomCard>
   );
 }
