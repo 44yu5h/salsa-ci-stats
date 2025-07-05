@@ -8,6 +8,8 @@ interface ActionButtonProps {
 
 interface CustomCardProps {
   hasHeader?: boolean;
+  hasBody?: boolean;
+  isBodyCardTransparent?: boolean;
   title?: string;
   description?: string;
   children?: ReactNode;
@@ -17,6 +19,8 @@ interface CustomCardProps {
 
 export default function CustomCard({
   hasHeader = true,
+  hasBody = true,
+  isBodyCardTransparent = false,
   title,
   description,
   children,
@@ -29,7 +33,7 @@ export default function CustomCard({
         <div className='p-4'>
           {/* card header */}
           {hasHeader && (
-            <div className='pb-4 pl-3 pr-2 flex w-full justify-between gap-2'>
+            <div className='pl-3 pr-2 flex w-full justify-between gap-2'>
               <div className='gap-3 align-middle'>
                 <p className='text-xl font-bold text-slate-900'>{title}</p>
                 <p className='text-slate-600 text-sm'>{description}</p>
@@ -55,8 +59,12 @@ export default function CustomCard({
             </div>
           )}
           {/* card body */}
-          {children && (
-            <Card className='bg-white shadow-none z-10 rounded-[30px]'>
+          {hasBody && children && (
+            <Card
+              className={`mt-4 shadow-none z-10 rounded-[30px] ${
+                isBodyCardTransparent ? 'bg-transparent' : 'bg-white'
+              }`}
+            >
               <CardBody className='p-6'>{children}</CardBody>
             </Card>
           )}

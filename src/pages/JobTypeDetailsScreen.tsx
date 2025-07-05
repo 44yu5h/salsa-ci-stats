@@ -158,6 +158,7 @@ export default function JobTypeDetailsScreen() {
         <CustomCard
           title='Recent Jobs'
           description={`Showing ${jobs.length} recent jobs of type "${jobType.name}"`}
+          isBodyCardTransparent={true}
         >
           <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
             {jobs.map((job) => (
