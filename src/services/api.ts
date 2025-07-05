@@ -88,6 +88,8 @@ export const jobsAPI = {
   getJobsByProject: (projectId: number) =>
     api.get<Job[]>(`/jobs/project/${projectId}`),
   getAllJobs: () => api.get('/jobs/all'),
+  getByJobType: (jobTypeName: string) =>
+    api.get<Job[]>(`/jobs/job-type/${jobTypeName}`),
 };
 
 export const pipelinesAPI = {

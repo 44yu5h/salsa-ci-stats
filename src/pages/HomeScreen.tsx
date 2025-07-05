@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Spinner } from '@heroui/react';
+import { useNavigate } from 'react-router-dom';
 
 import NavigationBar from '@/components/NavigationBar';
 import CustomCard from '@/components/ui/CustomCard';
@@ -8,6 +9,7 @@ import PipelineStatsGraph from '@/components/PipelineStatsGraph';
 import { statsAPI, jobTypesAPI, type JobType } from '@/services/api';
 
 export default function HomeScreen() {
+  const navigate = useNavigate();
   const [stats, setStats] = useState({
     jobsCount: 0,
     jobTypesCount: 0,
@@ -50,7 +52,7 @@ export default function HomeScreen() {
   }, []);
 
   const handleJobTypeClick = (jobTypeName: string) => {
-    // Navigate to specific job type view
+    navigate(`/job-types/${jobTypeName}`);
   };
 
   if (stats.loading) {
