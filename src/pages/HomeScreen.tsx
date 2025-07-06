@@ -1,3 +1,5 @@
+import type { ChartDataSeries } from '@/components/ui/LineChart';
+
 import { useState, useEffect } from 'react';
 import { Spinner } from '@heroui/react';
 import { useNavigate } from 'react-router-dom';
@@ -5,8 +7,12 @@ import { useNavigate } from 'react-router-dom';
 import NavigationBar from '@/components/NavigationBar';
 import CustomCard from '@/components/ui/CustomCard';
 import JobTypesTable from '@/components/JobTypesTable';
-import PipelineStatsGraph from '@/components/PipelineStatsGraph';
+import LineChart from '@/components/ui/LineChart';
 import { statsAPI, jobTypesAPI, type JobType } from '@/services/api';
+import {
+  fetchPipelineStats,
+  formatDateByDuration,
+} from '@/services/statsService';
 
 export default function HomeScreen() {
   const navigate = useNavigate();
@@ -20,6 +26,12 @@ export default function HomeScreen() {
   });
   const [jobTypes, setJobTypes] = useState<JobType[]>([]);
   const [jobTypesLoading, setJobTypesLoading] = useState(true);
+
+  // Pipeline stats state
+  const [selectedDuration, setSelectedDuration] = useState('7d');
+  const [chartLoading, setChartLoading] = useState(true);
+  const [chartData, setChartData] = useState<ChartDataSeries[]>([]);
+  const [chartError, setChartError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchStats() {
@@ -51,8 +63,33 @@ export default function HomeScreen() {
     fetchJobTypes();
   }, []);
 
+  useEffect(() => {
+    async function loadPipelineStats() {
+      setChartLoading(true);
+      setChartError(null);
+
+      const { chartData: data, error } =
+        await fetchPipelineStats(selectedDuration);
+      setChartData(data);
+      setChartError(error);
+      setChartLoading(false);
+    }
+
+    loadPipelineStats();
+  }, [selectedDuration]);
+
   const handleJobTypeClick = (jobTypeName: string) => {
     navigate(`/job-types/${jobTypeName}`);
+  };
+
+  const formatChartDate = (date: Date) =>
+    formatDateByDuration(date, selectedDuration);
+
+  const handleRetry = async () => {
+    const { chartData: data, error } =
+      await fetchPipelineStats(selectedDuration);
+    setChartData(data);
+    setChartError(error);
   };
 
   if (stats.loading) {
@@ -108,7 +145,17 @@ export default function HomeScreen() {
 
           {/* Pipeline Stats Graph: 3/4 width */}
           <div className='col-span-3'>
-            <PipelineStatsGraph />
+            <LineChart
+              title='Pipeline Stats'
+              description='Pipeline activity over time'
+              data={chartData}
+              loading={chartLoading}
+              error={chartError}
+              selectedDuration={selectedDuration}
+              formatDate={formatChartDate}
+              onRetry={handleRetry}
+              onDurationChange={setSelectedDuration}
+            />
           </div>
         </div>
 
