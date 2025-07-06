@@ -116,6 +116,10 @@ export const statsAPI = {
   getDashboardStats: () => api.get<DashboardStats>('/stats/dashboard'),
   getPipelineStats: (duration: string) =>
     api.get<PipelineStats[]>('/stats/pipelines?duration=' + duration),
+  getJobTypeStats: (jobTypeId: number, duration: string) =>
+    api.get<PipelineStats[]>(
+      `/stats/job-types/${jobTypeId}?duration=${duration}`
+    ),
 };
 
 export default api;

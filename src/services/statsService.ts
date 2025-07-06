@@ -58,3 +58,47 @@ export const fetchPipelineStats = async (
     return { chartData: [], error: 'Failed to load statistics' };
   }
 };
+
+// Fetch job type stats for line chart
+export const fetchJobTypeStats = async (
+  jobTypeId: number,
+  duration: string
+): Promise<{ chartData: ChartDataSeries[]; error: string | null }> => {
+  try {
+    const response = await statsAPI.getJobTypeStats(jobTypeId, duration);
+    const data = response?.data || [];
+
+    const chartData = [
+      {
+        id: 'Total Jobs',
+        data: data.map((d) => ({
+          x: new Date(d.date),
+          y: d.total,
+        })),
+        color: '#9DB2BF',
+      },
+      {
+        id: 'Passed',
+        data: data.map((d) => ({
+          x: new Date(d.date),
+          y: d.passed,
+        })),
+        color: '#A0E9FF',
+      },
+      {
+        id: 'Failed',
+        data: data.map((d) => ({
+          x: new Date(d.date),
+          y: d.failed,
+        })),
+        color: '#FFB4B4',
+      },
+    ];
+
+    return { chartData, error: null };
+  } catch (error) {
+    console.error('Failed to fetch job type stats:', error);
+
+    return { chartData: [], error: 'Failed to load job statistics' };
+  }
+};

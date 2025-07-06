@@ -1,3 +1,5 @@
+import type { ChartDataSeries } from '@/components/ui/LineChart';
+
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Spinner, Chip, Button } from '@heroui/react';
@@ -5,6 +7,7 @@ import { Spinner, Chip, Button } from '@heroui/react';
 import NavigationBar from '@/components/NavigationBar';
 import CustomCard from '@/components/ui/CustomCard';
 import JobCard from '@/components/JobCard';
+import LineChart from '@/components/ui/LineChart';
 import {
   jobTypesAPI,
   jobsAPI,
@@ -12,6 +15,10 @@ import {
   type JobType,
   type Job,
 } from '@/services/api';
+import {
+  fetchJobTypeStats,
+  formatDateByDuration,
+} from '@/services/statsService';
 
 export default function JobTypeDetailsScreen() {
   const { jobTypeName } = useParams<{ jobTypeName: string }>();
@@ -20,6 +27,12 @@ export default function JobTypeDetailsScreen() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [packageNames, setPackageNames] = useState<Record<number, string>>({});
+
+  // Chart related states
+  const [selectedDuration, setSelectedDuration] = useState('7d');
+  const [chartLoading, setChartLoading] = useState(true);
+  const [chartData, setChartData] = useState<ChartDataSeries[]>([]);
+  const [chartError, setChartError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchJobTypeAndJobs = async () => {
@@ -78,6 +91,41 @@ export default function JobTypeDetailsScreen() {
 
     fetchJobTypeAndJobs();
   }, [jobTypeName]);
+
+  // Fetch chart data when duration changes
+  useEffect(() => {
+    const loadJobTypeStats = async () => {
+      if (!jobType) return;
+
+      setChartLoading(true);
+      setChartError(null);
+
+      const { chartData: data, error } = await fetchJobTypeStats(
+        jobType.id,
+        selectedDuration
+      );
+
+      setChartData(data);
+      setChartError(error);
+      setChartLoading(false);
+    };
+
+    loadJobTypeStats();
+  }, [selectedDuration]);
+
+  const formatChartDate = (date: Date) =>
+    formatDateByDuration(date, selectedDuration);
+
+  const handleRetry = async () => {
+    if (!jobType) return;
+    const { chartData: data, error } = await fetchJobTypeStats(
+      jobType.id,
+      selectedDuration
+    );
+
+    setChartData(data);
+    setChartError(error);
+  };
 
   if (loading) {
     return (
@@ -144,15 +192,18 @@ export default function JobTypeDetailsScreen() {
           </div>
         )}
 
-        {/* Stats Graph Placeholder */}
-        <CustomCard
+        {/* Stats Graph */}
+        <LineChart
           title='Job Performance Stats'
           description={`Performance stats for ${jobType.name} job`}
-        >
-          <div className='h-80 flex items-center justify-center'>
-            <p className='text-default-500'>Coming soon!</p>
-          </div>
-        </CustomCard>
+          data={chartData}
+          loading={chartLoading}
+          error={chartError}
+          selectedDuration={selectedDuration}
+          formatDate={formatChartDate}
+          onRetry={handleRetry}
+          onDurationChange={setSelectedDuration}
+        />
 
         {/* Recent Jobs Grid */}
         <CustomCard
