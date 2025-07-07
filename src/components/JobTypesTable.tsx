@@ -17,6 +17,7 @@ import {
 
 import { SearchIcon } from '@/components/icons';
 import CustomCard from '@/components/ui/CustomCard';
+import SuccessRateSparkline from '@/components/Sparklines';
 
 interface JobTypesTableProps {
   jobTypes: JobType[];
@@ -115,6 +116,7 @@ export default function JobTypesTable({
           <TableColumn>STAGE</TableColumn>
           <TableColumn>DESCRIPTION</TableColumn>
           <TableColumn>CRITICAL</TableColumn>
+          <TableColumn align='center'>SUCCESS RATE (7d)</TableColumn>
         </TableHeader>
         <TableBody emptyContent='No job types found'>
           {filteredItems.map((jobType) => (
@@ -153,6 +155,14 @@ export default function JobTypesTable({
                 >
                   {jobType.is_critical ? 'Yes' : 'No'}
                 </Chip>
+              </TableCell>
+              <TableCell align='center'>
+                <SuccessRateSparkline
+                  jobTypeId={jobType.id}
+                  dangerThreshold={85}
+                  width={130}
+                  height={35}
+                />
               </TableCell>
             </TableRow>
           ))}
