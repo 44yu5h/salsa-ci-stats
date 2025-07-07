@@ -8,7 +8,7 @@ import '@/styles/globals.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter basename='/ci-dashboard'>
+    <BrowserRouter basename='/ci-dashboard/'>
       <Provider>
         <App />
       </Provider>

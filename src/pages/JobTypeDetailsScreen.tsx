@@ -111,7 +111,7 @@ export default function JobTypeDetailsScreen() {
     };
 
     loadJobTypeStats();
-  }, [selectedDuration]);
+  }, [jobType, selectedDuration]);
 
   const formatChartDate = (date: Date) =>
     formatDateByDuration(date, selectedDuration);
