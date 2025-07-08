@@ -13,20 +13,12 @@ import {
 import { RiProgress5Fill } from 'react-icons/ri';
 import { MdRemove } from 'react-icons/md';
 
-export type GitlabChipStatus =
-  | 'failed'
-  | 'passed'
-  | 'canceled'
-  | 'manual'
-  | 'created'
-  | 'pending'
-  | 'running'
-  | 'skipped'
-  | 'warning';
+import { CIStatus } from '@/utils/statusUtils';
+
 export type GitlabChipSize = 'sm' | 'md';
 
 interface GitlabChipsProps {
-  status: GitlabChipStatus;
+  status: CIStatus;
   size?: GitlabChipSize;
   iconOnly?: boolean;
   className?: string;
@@ -40,7 +32,7 @@ const statusConfig = {
     textColor: 'text-red-700',
     iconColor: 'text-red-600',
   },
-  passed: {
+  success: {
     icon: FaCircleCheck,
     label: 'Passed',
     bgColor: 'bg-[#C3E6CD]',
@@ -117,7 +109,7 @@ export const GitlabChips: React.FC<GitlabChipsProps> = ({
   iconOnly = false,
   className = '',
 }) => {
-  const config = statusConfig[status];
+  const config = statusConfig[status] || statusConfig.created;
   const sizes = sizeConfig[size];
   const IconComponent = config.icon;
 
