@@ -4,6 +4,7 @@ import { Button, Chip, Divider, Link } from '@heroui/react';
 import GitlabChips from '@/components/ui/GitlabChips';
 import { GitlabIcon } from '@/components/icons';
 import { CIStatus } from '@/utils/statusUtils';
+import { formatDuration } from '@/utils/formatters';
 
 type EntityCardProps = {
   title: string;
@@ -92,7 +93,9 @@ const EntityCard: React.FC<EntityCardProps> = ({
             {jobInfo.duration && (
               <div className='flex flex-col'>
                 <span className='text-gray-500 text-xs'>Duration</span>
-                <span className='font-medium'>{jobInfo.duration}</span>
+                <span className='font-medium'>
+                  {formatDuration(jobInfo.duration)}
+                </span>
               </div>
             )}
 
