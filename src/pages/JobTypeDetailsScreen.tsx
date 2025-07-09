@@ -6,8 +6,9 @@ import { Spinner, Chip, Button } from '@heroui/react';
 
 import NavigationBar from '@/components/NavigationBar';
 import CustomCard from '@/components/ui/CustomCard';
-import JobCard from '@/components/JobCard';
+import EntityCard from '@/components/ui/EntityCard';
 import LineChart from '@/components/ui/LineChart';
+import { mapCIStatus } from '@/utils/statusUtils';
 import {
   jobTypesAPI,
   jobsAPI,
@@ -211,14 +212,25 @@ export default function JobTypeDetailsScreen() {
           description={`Showing ${jobs.length} recent jobs of type "${jobType.name}"`}
           isBodyCardTransparent={true}
         >
-          <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+          <div className='grid gap-4 lg:grid-cols-3 xl:grid-cols-4'>
             {jobs.map((job) => (
-              <JobCard
+              <EntityCard
                 key={job.id}
-                job={job}
-                packageName={
-                  packageNames[job.project_id] || `Project ${job.project_id}`
-                }
+                title={`#${job.id}`}
+                description={`${jobType.name} job for ${packageNames[job.project_id]}`}
+                gitlabUrl={job.web_url || '#'}
+                status={mapCIStatus(job.status)}
+                jobInfo={{
+                  id: job.id,
+                  pipeline_id: job.pipeline_id,
+                  project_id: job.project_id,
+                  project_namespace: packageNames[job.project_id],
+                  duration: job.duration,
+                  runner: job.runner_info || 'Unknown runner',
+                  finished_at: job.finished_at,
+                  created_at: job.finished_at, // modify schema to include created_at
+                  started_at: job.started_at,
+                }}
               />
             ))}
             {jobs.length === 0 && (
