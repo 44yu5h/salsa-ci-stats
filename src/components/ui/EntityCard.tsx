@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Chip, Divider, Link } from '@heroui/react';
+import { LuPackage2 } from 'react-icons/lu';
 
 import GitlabChips from '@/components/ui/GitlabChips';
 import { GitlabIcon } from '@/components/icons';
@@ -77,11 +78,20 @@ const EntityCard: React.FC<EntityCardProps> = ({
           />
         )}
 
-        {/* Description */}
-        {description && (
-          <p className='text-sm text-gray-600 my-3 first-letter:uppercase'>
-            {description}
-          </p>
+        {/* Project */}
+        {jobInfo && (
+          <div className='flex items-center gap-2 mt-3'>
+            <LuPackage2 className='text-zinc-400' />
+            <Link
+              href={gitlabUrl ? gitlabUrl.split('/-/')[0] : '#'}
+              target='_blank'
+              className={`text-sm font-medium text-zinc-500 first-letter:uppercase ${
+                isHovered ? 'underline text-slate-500' : ''
+              }`}
+            >
+              {jobInfo.project_namespace}
+            </Link>
+          </div>
         )}
 
         {/* Divider */}
@@ -89,9 +99,9 @@ const EntityCard: React.FC<EntityCardProps> = ({
 
         {/* ----------- Job Information ----------- */}
         {jobInfo && (
-          <div className='grid grid-cols-2 gap-2 text-sm'>
+          <div className='grid grid-cols-5 gap-2 text-sm'>
             {jobInfo.duration && (
-              <div className='flex flex-col'>
+              <div className='flex flex-col col-span-2'>
                 <span className='text-gray-500 text-xs'>Duration</span>
                 <span className='font-medium'>
                   {formatDuration(jobInfo.duration)}
@@ -99,11 +109,13 @@ const EntityCard: React.FC<EntityCardProps> = ({
               </div>
             )}
 
-            {jobInfo.runner && (
-              <div className='flex flex-col'>
-                <span className='text-gray-500 text-xs'>Project</span>
+            {jobInfo.created_at && (
+              <div className='flex flex-col col-span-3'>
+                <span className='text-gray-500 text-xs'>Created at</span>
                 <span className='font-medium truncate'>
-                  {jobInfo.project_namespace}
+                  {jobInfo.created_at
+                    ? new Date(jobInfo.created_at).toLocaleString()
+                    : ''}
                 </span>
               </div>
             )}
@@ -131,12 +143,13 @@ const EntityCard: React.FC<EntityCardProps> = ({
 
       {/* ====================== Slide-in Actions Panel ====================== */}
       <div
-        className={`absolute bottom-0 left-0 w-full bg-[rgba(0,0,0,0.10)] backdrop-blur-lg rounded-[24px] border-1 border-slate-400 border-opacity-30 transition-all duration-150 ${
-          !isHovered ? 'translate-y-0' : 'translate-y-16'
+        className={`absolute bottom-0 left-0 w-full bg-[rgba(0,0,0,0.10)] backdrop-blur-lg rounded-[24px] transition-all duration-150 ${
+          !isHovered ? 'translate-y-0' : 'translate-y-2/3'
         }`}
       >
-        <div className='px-4 py-3 mt-10'>
+        <div className='px-5 py-4 mt-10 items-center'>
           <div className='flex flex-row gap-2 items-center'>
+            {/* Action buttons */}
             {gitlabUrl && (
               <>
                 <Button
@@ -145,13 +158,32 @@ const EntityCard: React.FC<EntityCardProps> = ({
                   radius='full'
                   href={gitlabUrl}
                   target='_blank'
-                  className='bg-white p-0'
+                  className='bg-white bg-opacity-40'
                 >
                   <GitlabIcon size={28} />
                 </Button>
               </>
             )}
-            <Divider orientation='vertical' className='h-8' />
+
+            {/* <Divider orientation='vertical' className='h-8' /> */}
+
+            {/* Created and started time  */}
+            {jobInfo && (
+              <div className='flex flex-col ml-auto text-right'>
+                <span className='text-gray-900 text-xs font-semibold'>
+                  Started & finished at
+                </span>
+                <span className='text-xs font-medium text-left truncate'>
+                  {jobInfo.started_at
+                    ? new Date(jobInfo.started_at).toLocaleString()
+                    : ''}
+                  <br />
+                  {jobInfo.finished_at
+                    ? new Date(jobInfo.finished_at).toLocaleString()
+                    : ''}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>
