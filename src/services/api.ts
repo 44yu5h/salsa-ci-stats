@@ -79,6 +79,25 @@ export interface PipelineStats {
   failed: number;
 }
 
+export interface JobsResponse {
+  jobs: Job[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface JobFilterParams {
+  sortBy?: string;
+  sortOrder?: string;
+  status?: string;
+  minDuration?: number;
+  maxDuration?: number;
+  startDate?: string;
+  endDate?: string;
+  page?: number;
+  limit?: number;
+}
+
 export const jobsAPI = {
   getUniqueJobs: () => api.get<{ name: string }[]>('/job-types'),
   getPackagesByJobName: (jobName: string) =>
@@ -88,8 +107,8 @@ export const jobsAPI = {
   getJobsByProject: (projectId: number) =>
     api.get<Job[]>(`/jobs/project/${projectId}`),
   getAllJobs: () => api.get('/jobs/all'),
-  getByJobType: (jobTypeName: string) =>
-    api.get<Job[]>(`/jobs/job-type/${jobTypeName}`),
+  getByJobType: (jobTypeName: string, params?: JobFilterParams) =>
+    api.get<JobsResponse>(`/jobs/job-type/${jobTypeName}`, { params }),
 };
 
 export const pipelinesAPI = {
