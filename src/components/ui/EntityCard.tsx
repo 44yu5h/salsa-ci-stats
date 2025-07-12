@@ -7,44 +7,50 @@ import { GitlabIcon } from '@/components/icons';
 import { CIStatus } from '@/utils/statusUtils';
 import { formatDuration } from '@/utils/formatters';
 
-type EntityCardProps = {
-  title: string;
+interface PackageInfo {
+  name: string;
+  isActive?: boolean;
+  version?: string;
+  maintainer?: string;
   description?: string;
+}
+
+interface JobInfo {
+  id?: number;
+  pipeline_id?: number;
+  project_id?: number;
+  duration?: number;
+  runner?: string;
+  created_at?: string;
+  started_at?: string;
+  finished_at?: string;
+}
+
+interface PipelineInfo {
+  id: number;
+  duration?: number;
+  created_at?: string;
+  started_at?: string;
+  finished_at?: string;
+  ref?: string;
+  sha?: string;
+}
+
+interface EntityCardProps {
+  title?: string;
+  description?: string;
+  project?: string;
   status?: CIStatus;
   gitlabUrl?: string;
-
-  // Entity specific props
-  packageInfo?: {
-    name: string;
-    isActive?: boolean;
-    version?: string;
-    maintainer?: string;
-    description?: string;
-  };
-  jobInfo?: {
-    id?: number;
-    pipeline_id?: number;
-    project_id?: number;
-    project_namespace?: string;
-    duration?: number;
-    runner?: string;
-    created_at?: string;
-    started_at?: string;
-    finished_at?: string;
-  };
-  pipelineInfo?: {
-    id: string;
-    duration?: number;
-    stages?: string[];
-    created_at?: string;
-    started_at?: string;
-    finished_at?: string;
-  };
-};
+  packageInfo?: PackageInfo;
+  jobInfo?: JobInfo;
+  pipelineInfo?: PipelineInfo;
+}
 
 const EntityCard: React.FC<EntityCardProps> = ({
   title = 'Dummy Title',
   description,
+  project,
   status = 'created',
   gitlabUrl,
   packageInfo,
@@ -56,7 +62,8 @@ const EntityCard: React.FC<EntityCardProps> = ({
 
   return (
     <div
-      className='relative w-full max-w-md transition-all ease-linear shadow-sm hover:shadow-none rounded-[24px] hover:z-20'
+      className='relative w-full max-w-md transition-all ease-linear shadow-sm
+        rounded-[24px] hover:shadow-none hover:z-20 duration-100'
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -70,7 +77,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
           </Chip>
         </div>
 
-        {jobInfo && (
+        {project && (
           <GitlabChips
             status={status}
             iconOnly={!isHovered}
@@ -79,17 +86,17 @@ const EntityCard: React.FC<EntityCardProps> = ({
         )}
 
         {/* Project */}
-        {jobInfo && (
+        {project && (
           <div className='flex items-center gap-2 mt-3'>
             <LuPackage2 className='text-zinc-400' />
             <Link
               href={gitlabUrl ? gitlabUrl.split('/-/')[0] : '#'}
               target='_blank'
               className={`text-sm font-medium text-zinc-500 first-letter:uppercase ${
-                isHovered ? 'underline text-slate-500' : ''
+                isHovered ? 'underline' : ''
               }`}
             >
-              {jobInfo.project_namespace}
+              {project}
             </Link>
           </div>
         )}
@@ -143,7 +150,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
 
       {/* ====================== Slide-in Actions Panel ====================== */}
       <div
-        className={`absolute bottom-0 left-0 w-full bg-[rgba(0,0,0,0.10)] backdrop-blur-lg rounded-[24px] transition-all duration-150 ${
+        className={`absolute bottom-0 left-0 w-full bg-slate-500 bg-opacity-20 backdrop-blur-md rounded-[24px] transition-all duration-200 ${
           !isHovered ? 'translate-y-0' : 'translate-y-2/3'
         }`}
       >

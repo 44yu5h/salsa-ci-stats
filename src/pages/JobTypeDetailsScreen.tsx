@@ -103,7 +103,10 @@ export default function JobTypeDetailsScreen() {
             const packagePromises = projectIds.map((projectId) =>
               packagesAPI
                 .getById(projectId)
-                .then((response) => ({ projectId, name: response.data.name }))
+                .then((response) => ({
+                  projectId,
+                  name: response.data.name_with_namespace,
+                }))
                 .catch((error) => {
                   console.error(
                     `Failed to fetch package for project #${projectId}:`,
@@ -239,14 +242,13 @@ export default function JobTypeDetailsScreen() {
           renderEntity={(job) => (
             <EntityCard
               title={`#${job.job_id}`}
-              description={`${jobType.name} job for ${packageNames[job.project_id]}`}
               gitlabUrl={job.web_url || '#'}
               status={mapCIStatus(job.status)}
+              project={packageNames[job.project_id]}
               jobInfo={{
                 id: job.job_id,
                 pipeline_id: job.pipeline_id,
                 project_id: job.project_id,
-                project_namespace: packageNames[job.project_id],
                 duration: job.duration,
                 runner: job.runner_info || 'Unknown runner',
                 finished_at: job.finished_at,
