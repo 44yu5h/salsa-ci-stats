@@ -144,8 +144,47 @@ const EntityCard: React.FC<EntityCardProps> = ({
 
         {/* ----------- Pipeline Information ----------- */}
         {pipelineInfo && (
-          <div className='text-sm'>
-            <div className='font-semibold'>#{pipelineInfo.id}</div>
+          <div className='text-sm space-y-3'>
+            <div className='grid grid-cols-5 gap-2'>
+              {pipelineInfo.ref && (
+                <div
+                  className='flex flex-col col-span-3'
+                  title={pipelineInfo.ref}
+                >
+                  <span className='text-gray-500 text-xs'>Ref</span>
+                  <span className='font-medium truncate'>
+                    {pipelineInfo.ref}
+                  </span>
+                </div>
+              )}
+              {pipelineInfo.sha && (
+                <div className='flex flex-col col-span-2'>
+                  <span className='text-gray-500 text-xs'>Sha</span>
+                  <span className='font-mono text-xs bg-gray-200 px-2 rounded-md w-fit'>
+                    {pipelineInfo.sha}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className='grid grid-cols-5 gap-2'>
+              {timeInfo?.created_at && (
+                <div className='flex flex-col col-span-3'>
+                  <span className='text-gray-500 text-xs'>Created at</span>
+                  <span className='font-medium truncate'>
+                    {new Date(timeInfo.created_at).toLocaleString()}
+                  </span>
+                </div>
+              )}
+              {timeInfo?.duration && (
+                <div className='flex flex-col col-span-2'>
+                  <span className='text-gray-500 text-xs'>Duration</span>
+                  <span className='font-medium'>
+                    {formatDuration(timeInfo.duration)}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
