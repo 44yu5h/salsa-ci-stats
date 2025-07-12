@@ -19,21 +19,20 @@ interface JobInfo {
   id?: number;
   pipeline_id?: number;
   project_id?: number;
-  duration?: number;
   runner?: string;
-  created_at?: string;
-  started_at?: string;
-  finished_at?: string;
 }
 
 interface PipelineInfo {
   id: number;
-  duration?: number;
+  ref?: string;
+  sha?: string;
+}
+
+interface TimeInfo {
   created_at?: string;
   started_at?: string;
   finished_at?: string;
-  ref?: string;
-  sha?: string;
+  duration?: number;
 }
 
 interface EntityCardProps {
@@ -42,6 +41,7 @@ interface EntityCardProps {
   project?: string;
   status?: CIStatus;
   gitlabUrl?: string;
+  timeInfo?: TimeInfo;
   packageInfo?: PackageInfo;
   jobInfo?: JobInfo;
   pipelineInfo?: PipelineInfo;
@@ -53,6 +53,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
   project,
   status = 'created',
   gitlabUrl,
+  timeInfo,
   packageInfo,
   jobInfo,
   pipelineInfo,
@@ -107,22 +108,23 @@ const EntityCard: React.FC<EntityCardProps> = ({
         {/* ----------- Job Information ----------- */}
         {jobInfo && (
           <div className='grid grid-cols-5 gap-2 text-sm'>
-            {jobInfo.duration && (
+            {project && (
               <div className='flex flex-col col-span-2'>
                 <span className='text-gray-500 text-xs'>Duration</span>
                 <span className='font-medium'>
-                  {formatDuration(jobInfo.duration)}
+                  {formatDuration(timeInfo?.duration ?? 0)}
                 </span>
               </div>
             )}
 
-            {jobInfo.created_at && (
+            {(timeInfo?.created_at || timeInfo?.finished_at) && (
               <div className='flex flex-col col-span-3'>
                 <span className='text-gray-500 text-xs'>Created at</span>
                 <span className='font-medium truncate'>
-                  {jobInfo.created_at
-                    ? new Date(jobInfo.created_at).toLocaleString()
-                    : ''}
+                  {new Date(
+                    // Use the first available date
+                    timeInfo.created_at || timeInfo.finished_at || '--'
+                  ).toLocaleString()}
                 </span>
               </div>
             )}
@@ -175,19 +177,20 @@ const EntityCard: React.FC<EntityCardProps> = ({
             {/* <Divider orientation='vertical' className='h-8' /> */}
 
             {/* Created and started time  */}
-            {jobInfo && (
+            {timeInfo && (
               <div className='flex flex-col ml-auto text-right'>
                 <span className='text-gray-900 text-xs font-semibold'>
                   Started & finished at
                 </span>
                 <span className='text-xs font-medium text-left truncate'>
-                  {jobInfo.started_at
-                    ? new Date(jobInfo.started_at).toLocaleString()
-                    : ''}
-                  <br />
-                  {jobInfo.finished_at
-                    ? new Date(jobInfo.finished_at).toLocaleString()
-                    : ''}
+                  {timeInfo.started_at
+                    ? new Date(timeInfo.started_at).toLocaleString()
+                    : '--'}
+                </span>
+                <span className='text-xs font-medium text-left truncate'>
+                  {timeInfo.finished_at
+                    ? new Date(timeInfo.finished_at).toLocaleString()
+                    : '--'}
                 </span>
               </div>
             )}

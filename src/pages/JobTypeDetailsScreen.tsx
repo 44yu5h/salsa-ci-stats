@@ -249,11 +249,13 @@ export default function JobTypeDetailsScreen() {
                 id: job.job_id,
                 pipeline_id: job.pipeline_id,
                 project_id: job.project_id,
-                duration: job.duration,
                 runner: job.runner_info || 'Unknown runner',
-                finished_at: job.finished_at,
-                created_at: job.finished_at,
+              }}
+              timeInfo={{
+                created_at: job.started_at, // TODO Use created_at after altering the schema
                 started_at: job.started_at,
+                finished_at: job.finished_at,
+                duration: job.duration,
               }}
             />
           )}
