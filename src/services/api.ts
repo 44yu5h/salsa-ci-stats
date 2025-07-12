@@ -86,6 +86,13 @@ export interface JobsResponse {
   limit: number;
 }
 
+export interface PipelinesResponse {
+  pipelines: Pipeline[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export interface JobFilterParams {
   sortBy?: string;
   sortOrder?: string;
@@ -117,6 +124,8 @@ export const pipelinesAPI = {
     api.get<Pipeline[]>(`/pipelines/project/${projectId}`),
   getById: (pipelineId: number) =>
     api.get<Pipeline>(`/pipelines/${pipelineId}`),
+  getAll: (params?: JobFilterParams) =>
+    api.get<PipelinesResponse>('/pipelines/all', { params }),
 };
 
 export const packagesAPI = {
