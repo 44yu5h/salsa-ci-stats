@@ -16,15 +16,19 @@ import {
   DropdownMenu,
   DropdownItem,
   Spinner,
+  Divider,
   Modal,
   ModalContent,
   ModalHeader,
   ModalBody,
   ModalFooter,
   useDisclosure,
+  DropdownSection,
 } from '@heroui/react';
 import { DateRangePicker } from '@heroui/date-picker';
 import { getLocalTimeZone } from '@internationalized/date';
+import { GoSortAsc, GoSortDesc, GoFilter } from 'react-icons/go';
+import { TbFilter, TbFilterFilled } from 'react-icons/tb';
 
 import CustomCard from '@/components/ui/CustomCard';
 import { formatDuration } from '@/utils/formatters';
@@ -253,36 +257,62 @@ export default function EntityGrid<T>({
             {/* Sort dropdown */}
             <Dropdown>
               <DropdownTrigger>
-                <Button>
-                  Sort:{' '}
-                  {sortOptions.find((opt) => opt.key === sortBy)?.label ||
-                    sortBy}{' '}
-                  {sortOrder}
+                <Button
+                  isIconOnly
+                  radius='full'
+                  size='lg'
+                  className='bg-white bg-opacity-50'
+                >
+                  <GoFilter size={24} />
                 </Button>
               </DropdownTrigger>
               <DropdownMenu
                 aria-label='Sort options'
                 onAction={(key) => handleSortChange(key as string)}
               >
-                {sortOptions.map((option) => (
-                  <DropdownItem key={option.key} textValue={option.label}>
-                    {option.label} {sortBy === option.key ? sortOrder : ''}
-                  </DropdownItem>
-                ))}
+                <DropdownSection title='Tap again to change sort order'>
+                  {sortOptions.map((option) => (
+                    <DropdownItem key={option.key} textValue={option.label}>
+                      <p className='inline-flex items-center gap-3'>
+                        {option.label}
+                        {sortBy === option.key &&
+                          (sortOrder === 'ASC' ? (
+                            <GoSortAsc />
+                          ) : (
+                            <GoSortDesc />
+                          ))}
+                      </p>
+                    </DropdownItem>
+                  ))}
+                </DropdownSection>
               </DropdownMenu>
             </Dropdown>
 
             {/* Filter button */}
-            <Button onPress={onOpen}>
-              {hasActiveFilters ? 'Filters Applied' : 'Filters'}
+            <Button
+              isIconOnly
+              radius='full'
+              size='lg'
+              className='bg-white bg-opacity-50'
+              onPress={onOpen}
+            >
+              {hasActiveFilters ? (
+                <TbFilterFilled size={24} />
+              ) : (
+                <TbFilter size={24} />
+              )}
             </Button>
 
             {/* Items per page selector */}
             <Select
+              size='sm'
               label='Show'
+              style={{ padding: '0 25px' }}
+              radius='full'
+              variant='flat'
               value={pageSize.toString()}
               selectedKeys={[pageSize.toString()]}
-              className='w-24'
+              className='w-28'
               onChange={(e) => {
                 const newPageSize = Number(e.target.value);
                 applyFiltersAndFetch({ limit: newPageSize, page: 1 });
@@ -307,7 +337,7 @@ export default function EntityGrid<T>({
         {/* Grid content */}
         {!loading && (
           <>
-            <div className={'grid gap-4 lg:grid-cols-2 xl:grid-cols-4'}>
+            <div className={'grid gap-6 lg:grid-cols-2 xl:grid-cols-4'}>
               {entities.map((entity, index) => (
                 <React.Fragment key={index}>
                   {renderEntity(entity)}
@@ -325,6 +355,7 @@ export default function EntityGrid<T>({
               <Pagination
                 total={Math.ceil(totalItems / pageSize)}
                 initialPage={1}
+                radius='full'
                 page={currentPage}
                 onChange={handlePageChange}
               />
@@ -337,25 +368,29 @@ export default function EntityGrid<T>({
       </CustomCard>
 
       {/* Filter Modal */}
-      <Modal isOpen={isOpen} size='2xl' onOpenChange={onOpenChange}>
+      <Modal
+        isOpen={isOpen}
+        size='2xl'
+        className='rounded-[24px]'
+        onOpenChange={onOpenChange}
+      >
         <ModalContent>
           {() => (
             <>
               <ModalHeader className='flex flex-col gap-1'>
-                <h3 className='text-lg font-semibold'>Filter Items</h3>
+                <h3 className='text-lg font-bold'>Filter Items</h3>
                 <p className='text-sm text-default-500'>
                   The options below allow you to filter the items in the grid.
                 </p>
               </ModalHeader>
               <ModalBody className='py-6'>
-                <div className='space-y-8'>
+                <div className='space-y-6'>
                   {/* Status filter */}
                   {statusOptions.length > 0 && (
                     <div>
-                      <h4 className='text-md font-medium mb-4'>Status</h4>
+                      <h4 className='text-md font-semibold mb-4'>Status</h4>
                       <CheckboxGroup
                         value={statusFilter}
-                        className='gap-3'
                         onChange={setStatusFilter as (values: string[]) => void}
                       >
                         <div
@@ -377,17 +412,20 @@ export default function EntityGrid<T>({
                     </div>
                   )}
 
+                  <Divider />
+
                   {/* Duration range filter */}
                   {showDurationFilter && (
                     <div>
-                      <h4 className='text-md font-medium mb-4'>Duration</h4>
+                      <h4 className='text-md font-semibold mb-4'>Duration</h4>
                       <Slider
                         label='Duration Range (seconds)'
+                        size='lg'
                         step={10}
-                        maxValue={3600}
+                        maxValue={3600 * 4} // 4 hours
                         minValue={0}
                         value={durationRange}
-                        className='max-w-full'
+                        className='max-w-full text-gray-600 opacity-85'
                         onChange={(value) => {
                           let newRange: [number, number];
                           if (Array.isArray(value)) {
@@ -403,10 +441,12 @@ export default function EntityGrid<T>({
                     </div>
                   )}
 
+                  <Divider />
+
                   {/* Date range picker */}
                   {showDateFilter && (
                     <div>
-                      <h4 className='text-md font-medium mb-4'>Date Range</h4>
+                      <h4 className='text-md font-semibold mb-4'>Date Range</h4>
                       <DateRangePicker
                         showMonthAndYearPickers
                         label='Select date range'
@@ -421,7 +461,10 @@ export default function EntityGrid<T>({
               </ModalBody>
               <ModalFooter>
                 <Button
-                  variant='flat'
+                  radius='full'
+                  size='lg'
+                  className=''
+                  variant='bordered'
                   onPress={() => {
                     handleResetFilters();
                     onOpenChange();
@@ -430,7 +473,9 @@ export default function EntityGrid<T>({
                   Reset All
                 </Button>
                 <Button
-                  color='primary'
+                  radius='full'
+                  size='lg'
+                  className='bg-tint bg-opacity-80'
                   onPress={() => {
                     handleApplyFilters();
                     onOpenChange();
