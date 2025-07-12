@@ -1,12 +1,20 @@
-import { Select, SelectItem, Spinner } from '@heroui/react';
+import {
+  Select,
+  SelectItem,
+  Spinner,
+  Tooltip,
+  Avatar,
+  Chip,
+} from '@heroui/react';
 import { ResponsiveLine } from '@nivo/line';
 
 import CustomCard from '@/components/ui/CustomCard';
-
-export interface ChartDataPoint {
-  x: Date;
-  y: number;
-}
+import {
+  useMergeRequests,
+  findClosestDataPoint,
+  type MergeRequest,
+  type ChartDataPoint,
+} from '@/services/mergeRequestService';
 
 export interface ChartDataSeries {
   id: string;
@@ -19,7 +27,7 @@ export interface DurationOption {
   label: string;
 }
 
-export const DEFAULT_DURATIONS: DurationOption[] = [
+const DEFAULT_DURATIONS: DurationOption[] = [
   { key: '24h', label: 'Last 24 Hours' },
   { key: '7d', label: 'Last 7 Days' },
   { key: '30d', label: 'Last 30 Days' },
@@ -58,6 +66,92 @@ const LineChart = ({
     onDurationChange(e.target.value);
   };
 
+  // Now passing the selectedDuration to the hook to fetch merge requests
+  const {
+    mergeRequests: visibleMergeRequests,
+    isLoading: mergeRequestsLoading,
+  } = useMergeRequests(selectedDuration);
+
+  // Grab the main pipeline series for position of merge request markers
+  const pipelineDataSeries = data.find(
+    (series) => series.id === 'Total Pipelines'
+  );
+
+  // Custom layer for rendering merge request avatars on the chart
+  const MergeRequestAvatarLayer = ({
+    xScale,
+    yScale,
+  }: {
+    xScale: (value: Date) => number;
+    yScale: (value: number) => number;
+  }) => {
+    if (!pipelineDataSeries || visibleMergeRequests.length === 0) return null;
+
+    return (
+      <g>
+        {visibleMergeRequests.map((mr) => {
+          const nearestDataPoint = findClosestDataPoint(
+            mr.merged_at,
+            pipelineDataSeries.data
+          );
+          if (!nearestDataPoint) return null;
+
+          const avatarXPosition = xScale(nearestDataPoint.x);
+          const avatarYPosition = yScale(nearestDataPoint.y);
+
+          return (
+            <foreignObject
+              key={mr.iid}
+              x={avatarXPosition - 16}
+              y={avatarYPosition - 16}
+              width='32'
+              height='32'
+              className='overflow-visible'
+            >
+              <Tooltip
+                content={
+                  <div className='p-2 flex items-center gap-3'>
+                    <Avatar
+                      src={mr.author_avatar_url}
+                      name={mr.author_name}
+                      size='md'
+                    />
+                    <div className='flex-1 min-w-0'>
+                      <p className='font-semibold text-sm truncate'>
+                        {mr.author_name.split(' ')[0]}
+                      </p>
+                      <p className='text-xs text-default-500 truncate'>
+                        @{mr.author_username}
+                      </p>
+                    </div>
+                    <Chip variant='flat' color='secondary'>
+                      !{mr.iid}
+                    </Chip>
+                  </div>
+                }
+                placement='top'
+                delay={50}
+                closeDelay={50}
+              >
+                <div className='w-9 h-9 flex items-center justify-center cursor-pointer'>
+                  <Avatar
+                    src={mr.author_avatar_url}
+                    name={mr.author_name.charAt(0)}
+                    radius='full'
+                    className='border-2 border-white shadow-lg hover:shadow-xl hover:scale-150 transition-all duration-100'
+                    style={{ width: '28px', height: '28px' }}
+                  />
+                </div>
+              </Tooltip>
+            </foreignObject>
+          );
+        })}
+      </g>
+    );
+  };
+
+  // ================== Main LineChart component rendering ==================
+
   return (
     <CustomCard
       title={title}
@@ -82,7 +176,7 @@ const LineChart = ({
       }
     >
       <div className='w-full' style={{ height: `${height}px` }}>
-        {loading ? (
+        {loading || mergeRequestsLoading ? (
           <div className='flex items-center justify-center h-full'>
             <Spinner color='primary' />
           </div>
@@ -134,6 +228,18 @@ const LineChart = ({
             enableArea={true}
             areaOpacity={0.15}
             useMesh={true}
+            layers={[
+              'grid',
+              'axes',
+              'areas',
+              'crosshair',
+              'lines',
+              'points',
+              'slices',
+              'mesh',
+              'legends',
+              MergeRequestAvatarLayer,
+            ]}
             legends={[
               {
                 anchor: 'bottom-right',

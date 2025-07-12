@@ -105,6 +105,19 @@ export interface JobFilterParams {
   limit?: number;
 }
 
+export interface MergeRequest {
+  iid: number;
+  title: string;
+  description: string;
+  created_at: string;
+  merged_at: string;
+  user_notes_count: number;
+  author_id: number;
+  author_username: string;
+  author_name: string;
+  author_avatar_url: string;
+}
+
 export const jobsAPI = {
   getUniqueJobs: () => api.get<{ name: string }[]>('/job-types'),
   getPackagesByJobName: (jobName: string) =>
@@ -148,6 +161,12 @@ export const statsAPI = {
     api.get<PipelineStats[]>(
       `/stats/job-types/${jobTypeId}?duration=${duration}`
     ),
+};
+
+export const mergeRequestsAPI = {
+  getByDuration: (duration: string) =>
+    api.get<MergeRequest[]>(`/merge-requests?duration=${duration}`),
+  getJson: () => api.get<MergeRequest[]>('/merge-requests/json'),
 };
 
 export default api;
