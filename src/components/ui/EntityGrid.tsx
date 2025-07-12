@@ -16,6 +16,12 @@ import {
   DropdownMenu,
   DropdownItem,
   Spinner,
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  useDisclosure,
 } from '@heroui/react';
 import { DateRangePicker } from '@heroui/date-picker';
 import { getLocalTimeZone } from '@internationalized/date';
@@ -101,7 +107,7 @@ export default function EntityGrid<T>({
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(defaultPageSize);
-  const [isFilterVisible, setIsFilterVisible] = useState(false);
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
   // Track current applied filters
   const [appliedStatusFilter, setAppliedStatusFilter] = useState<string[]>([]);
@@ -134,7 +140,6 @@ export default function EntityGrid<T>({
         setAppliedStatusFilter(statusFilter);
         setAppliedDurationRange(durationRange);
         setAppliedDateRange(dateRange);
-        setIsFilterVisible(false);
       }
 
       // Build params with all currently applied filters
@@ -231,181 +236,213 @@ export default function EntityGrid<T>({
     [applyFiltersAndFetch]
   );
 
+  const hasActiveFilters =
+    appliedStatusFilter.length > 0 ||
+    appliedDurationRange[0] > 0 ||
+    appliedDurationRange[1] < 3600 ||
+    appliedDateRange !== null;
+
   return (
-    <CustomCard
-      title={title}
-      description={description}
-      isBodyCardTransparent={true}
-      headerContent={
-        <div className='flex flex-wrap gap-2 items-center'>
-          {/* Sort dropdown */}
-          <Dropdown>
-            <DropdownTrigger>
-              <Button>
-                Sort:{' '}
-                {sortOptions.find((opt) => opt.key === sortBy)?.label || sortBy}{' '}
-                {sortOrder}
-              </Button>
-            </DropdownTrigger>
-            <DropdownMenu
-              aria-label='Sort options'
-              onAction={(key) => handleSortChange(key as string)}
+    <>
+      <CustomCard
+        title={title}
+        description={description}
+        isBodyCardTransparent={true}
+        headerContent={
+          <div className='flex flex-wrap gap-2 items-center'>
+            {/* Sort dropdown */}
+            <Dropdown>
+              <DropdownTrigger>
+                <Button>
+                  Sort:{' '}
+                  {sortOptions.find((opt) => opt.key === sortBy)?.label ||
+                    sortBy}{' '}
+                  {sortOrder}
+                </Button>
+              </DropdownTrigger>
+              <DropdownMenu
+                aria-label='Sort options'
+                onAction={(key) => handleSortChange(key as string)}
+              >
+                {sortOptions.map((option) => (
+                  <DropdownItem key={option.key} textValue={option.label}>
+                    {option.label} {sortBy === option.key ? sortOrder : ''}
+                  </DropdownItem>
+                ))}
+              </DropdownMenu>
+            </Dropdown>
+
+            {/* Filter button */}
+            <Button onPress={onOpen}>
+              {hasActiveFilters ? 'Filters Applied' : 'Filters'}
+            </Button>
+
+            {/* Items per page selector */}
+            <Select
+              label='Show'
+              value={pageSize.toString()}
+              selectedKeys={[pageSize.toString()]}
+              className='w-24'
+              onChange={(e) => {
+                const newPageSize = Number(e.target.value);
+                applyFiltersAndFetch({ limit: newPageSize, page: 1 });
+              }}
             >
-              {sortOptions.map((option) => (
-                <DropdownItem key={option.key} textValue={option.label}>
-                  {option.label} {sortBy === option.key ? sortOrder : ''}
-                </DropdownItem>
+              {[24, 36, 48, 60, 120].map((size) => (
+                <SelectItem key={size} textValue={size.toString()}>
+                  {size}
+                </SelectItem>
               ))}
-            </DropdownMenu>
-          </Dropdown>
+            </Select>
+          </div>
+        }
+      >
+        {/* Loading state */}
+        {loading && (
+          <div className='text-center py-8'>
+            <Spinner />
+          </div>
+        )}
 
-          {/* Filter button */}
-          <Button onPress={() => setIsFilterVisible(!isFilterVisible)}>
-            {appliedStatusFilter.length > 0 ||
-            appliedDurationRange[0] > 0 ||
-            appliedDurationRange[1] < 3600 ||
-            appliedDateRange !== null
-              ? 'Filters Applied'
-              : 'Filters'}
-          </Button>
-
-          {/* Items per page selector */}
-          <Select
-            label='Show'
-            value={pageSize.toString()}
-            selectedKeys={[pageSize.toString()]}
-            className='w-24'
-            onChange={(e) => {
-              const newPageSize = Number(e.target.value);
-              applyFiltersAndFetch({ limit: newPageSize, page: 1 });
-            }}
-          >
-            {[24, 36, 48, 60, 120].map((size) => (
-              <SelectItem key={size} textValue={size.toString()}>
-                {size}
-              </SelectItem>
-            ))}
-          </Select>
-        </div>
-      }
-    >
-      {/* Filter panel */}
-      {isFilterVisible && (
-        <div className='mb-6 p-4 bg-white rounded-lg'>
-          <h3 className='text-md mb-3'>Filter Items</h3>
-
-          <div>
-            {/* Status filter */}
-            {statusOptions.length > 0 && (
-              <div>
-                <h4 className='text-sm mb-2'>Status</h4>
-                <CheckboxGroup
-                  value={statusFilter}
-                  onChange={setStatusFilter as (values: string[]) => void}
-                >
-                  {statusOptions.map((status) => (
-                    <Checkbox key={status.value} value={status.value}>
-                      {status.label}
-                    </Checkbox>
-                  ))}
-                </CheckboxGroup>
-              </div>
-            )}
-
-            {statusOptions.length > 0 && showDurationFilter && (
-              <Spacer y={10} />
-            )}
-
-            {/* Duration range filter */}
-            {showDurationFilter && (
-              <div>
-                <h4 className='text-sm mb-2'>Duration (seconds)</h4>
-                <Slider
-                  label='Duration'
-                  step={10}
-                  maxValue={3600}
-                  minValue={0}
-                  value={durationRange}
-                  className='max-w-md'
-                  onChange={(value) => {
-                    let newRange: [number, number];
-                    if (Array.isArray(value)) {
-                      newRange = value as [number, number];
-                      setDurationRange(newRange);
-                    }
-                  }}
-                />
-                <div className='text-sm mt-2'>
-                  {formatDuration(durationRange[0])} -{' '}
-                  {formatDuration(durationRange[1])}
+        {/* Grid content */}
+        {!loading && (
+          <>
+            <div className={'grid gap-4 lg:grid-cols-2 xl:grid-cols-4'}>
+              {entities.map((entity, index) => (
+                <React.Fragment key={index}>
+                  {renderEntity(entity)}
+                </React.Fragment>
+              ))}
+              {entities.length === 0 && (
+                <div className='col-span-full text-center py-12'>
+                  <p className='text-default-500'>{emptyMessage}</p>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
-            {showDurationFilter && showDateFilter && <Spacer y={10} />}
+            {/* Pagination */}
+            <div className='flex justify-center mt-10'>
+              <Pagination
+                total={Math.ceil(totalItems / pageSize)}
+                initialPage={1}
+                page={currentPage}
+                onChange={handlePageChange}
+              />
+            </div>
+            <div className='text-center text-sm text-gray-500 mt-2'>
+              Showing {entities.length} of {totalItems} items
+            </div>
+          </>
+        )}
+      </CustomCard>
 
-            {/* Date range picker */}
-            {showDateFilter && (
-              <div className='max-w-md'>
-                <h4 className='text-sm mb-2'>Date Range</h4>
-                <DateRangePicker
-                  label='Date range'
-                  aria-label='Date range picker for filtering'
-                  value={dateRange}
-                  onChange={setDateRange}
-                />
-              </div>
-            )}
-          </div>
+      {/* Filter Modal */}
+      <Modal isOpen={isOpen} size='2xl' onOpenChange={onOpenChange}>
+        <ModalContent>
+          {() => (
+            <>
+              <ModalHeader className='flex flex-col gap-1'>
+                <h3 className='text-lg font-semibold'>Filter Items</h3>
+                <p className='text-sm text-default-500'>
+                  The options below allow you to filter the items in the grid.
+                </p>
+              </ModalHeader>
+              <ModalBody className='py-6'>
+                <div className='space-y-8'>
+                  {/* Status filter */}
+                  {statusOptions.length > 0 && (
+                    <div>
+                      <h4 className='text-md font-medium mb-4'>Status</h4>
+                      <CheckboxGroup
+                        value={statusFilter}
+                        className='gap-3'
+                        onChange={setStatusFilter as (values: string[]) => void}
+                      >
+                        <div
+                          className={`grid gap-3`}
+                          style={{
+                            gridTemplateColumns: `repeat(${Math.min(
+                              statusOptions.length,
+                              4
+                            )}, minmax(0, 1fr))`,
+                          }}
+                        >
+                          {statusOptions.map((status) => (
+                            <Checkbox key={status.value} value={status.value}>
+                              {status.label}
+                            </Checkbox>
+                          ))}
+                        </div>
+                      </CheckboxGroup>
+                    </div>
+                  )}
 
-          <div className='flex justify-end mt-4 gap-2'>
-            <Button variant='flat' onPress={handleResetFilters}>
-              Reset
-            </Button>
-            <Button color='primary' onPress={handleApplyFilters}>
-              Apply Filters
-            </Button>
-          </div>
-        </div>
-      )}
+                  {/* Duration range filter */}
+                  {showDurationFilter && (
+                    <div>
+                      <h4 className='text-md font-medium mb-4'>Duration</h4>
+                      <Slider
+                        label='Duration Range (seconds)'
+                        step={10}
+                        maxValue={3600}
+                        minValue={0}
+                        value={durationRange}
+                        className='max-w-full'
+                        onChange={(value) => {
+                          let newRange: [number, number];
+                          if (Array.isArray(value)) {
+                            newRange = value as [number, number];
+                            setDurationRange(newRange);
+                          }
+                        }}
+                      />
+                      <div className='text-sm text-default-500 mt-3'>
+                        {formatDuration(durationRange[0])} -{' '}
+                        {formatDuration(durationRange[1])}
+                      </div>
+                    </div>
+                  )}
 
-      {/* Loading state */}
-      {loading && (
-        <div className='text-center py-8'>
-          <Spinner />
-        </div>
-      )}
-
-      {/* Grid content */}
-      {!loading && (
-        <>
-          <div className={'grid gap-4 lg:grid-cols-2 xl:grid-cols-4'}>
-            {entities.map((entity, index) => (
-              <React.Fragment key={index}>
-                {renderEntity(entity)}
-              </React.Fragment>
-            ))}
-            {entities.length === 0 && (
-              <div className='col-span-full text-center py-12'>
-                <p className='text-default-500'>{emptyMessage}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Pagination */}
-          <div className='flex justify-center mt-10'>
-            <Pagination
-              total={Math.ceil(totalItems / pageSize)}
-              initialPage={1}
-              page={currentPage}
-              onChange={handlePageChange}
-            />
-          </div>
-          <div className='text-center text-sm text-gray-500 mt-2'>
-            Showing {entities.length} of {totalItems} items
-          </div>
-        </>
-      )}
-    </CustomCard>
+                  {/* Date range picker */}
+                  {showDateFilter && (
+                    <div>
+                      <h4 className='text-md font-medium mb-4'>Date Range</h4>
+                      <DateRangePicker
+                        showMonthAndYearPickers
+                        label='Select date range'
+                        aria-label='Date range picker for filtering'
+                        value={dateRange}
+                        className='max-w-full'
+                        onChange={setDateRange}
+                      />
+                    </div>
+                  )}
+                </div>
+              </ModalBody>
+              <ModalFooter>
+                <Button
+                  variant='flat'
+                  onPress={() => {
+                    handleResetFilters();
+                    onOpenChange();
+                  }}
+                >
+                  Reset All
+                </Button>
+                <Button
+                  color='primary'
+                  onPress={() => {
+                    handleApplyFilters();
+                    onOpenChange();
+                  }}
+                >
+                  Apply Filters
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
+    </>
   );
 }
