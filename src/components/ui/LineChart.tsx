@@ -5,6 +5,7 @@ import {
   Tooltip,
   Avatar,
   Chip,
+  Divider,
 } from '@heroui/react';
 import { ResponsiveLine } from '@nivo/line';
 
@@ -66,6 +67,8 @@ const LineChart = ({
     onDurationChange(e.target.value);
   };
 
+  const AVATAR_SIZE = 16;
+
   // Now passing the selectedDuration to the hook to fetch merge requests
   const {
     mergeRequests: visibleMergeRequests,
@@ -102,44 +105,71 @@ const LineChart = ({
           return (
             <foreignObject
               key={mr.iid}
-              x={avatarXPosition - 16}
-              y={avatarYPosition - 16}
-              width='32'
-              height='32'
+              x={avatarXPosition - AVATAR_SIZE}
+              y={avatarYPosition - AVATAR_SIZE}
+              width={AVATAR_SIZE * 2}
+              height={AVATAR_SIZE * 2}
               className='overflow-visible'
             >
               <Tooltip
                 content={
-                  <div className='p-2 flex items-center gap-3'>
-                    <Avatar
-                      src={mr.author_avatar_url}
-                      name={mr.author_name}
-                      size='md'
-                    />
-                    <div className='flex-1 min-w-0'>
-                      <p className='font-semibold text-sm truncate'>
-                        {mr.author_name.split(' ')[0]}
-                      </p>
-                      <p className='text-xs text-default-500 truncate'>
-                        @{mr.author_username}
+                  <>
+                    <div className='p-2 flex justify-start items gap-3'>
+                      <Avatar
+                        src={mr.author_avatar_url}
+                        name={mr.author_name}
+                        size='lg'
+                      />
+                      <div className='flex-1'>
+                        <p className='font-semibold text-sm truncate'>
+                          {mr.author_name.split(' ')[0]}
+                        </p>
+                        <p className='text-xs text-default-500 truncate'>
+                          @{mr.author_username}
+                        </p>
+                        <p className='text-xs text-default-500 truncate'>
+                          {new Date(mr.merged_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <Chip variant='flat' size='md' color='success'>
+                        !{mr.iid}
+                      </Chip>
+                    </div>
+                    <Divider />
+                    <div className='px-2 py-2 max-w-fit'>
+                      <p
+                        className='text-xs font-semibold truncate'
+                        style={{
+                          display: 'block',
+                          maxWidth: '100%',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'pre-line',
+                          wordBreak: 'break-word',
+                        }}
+                        title={mr.title}
+                      >
+                        {mr.title.length > 100
+                          ? mr.title.slice(0, 100) + '...'
+                          : mr.title}
                       </p>
                     </div>
-                    <Chip variant='flat' color='secondary'>
-                      !{mr.iid}
-                    </Chip>
-                  </div>
+                  </>
                 }
                 placement='top'
                 delay={50}
                 closeDelay={50}
+                className='w-64 bg-white shadow-medium rounded-2xl p-2'
               >
-                <div className='w-9 h-9 flex items-center justify-center cursor-pointer'>
+                <div className='flex items-center justify-center cursor-pointer'>
                   <Avatar
                     src={mr.author_avatar_url}
                     name={mr.author_name.charAt(0)}
-                    radius='full'
                     className='border-2 border-white shadow-lg hover:shadow-xl hover:scale-150 transition-all duration-100'
-                    style={{ width: '28px', height: '28px' }}
+                    style={{
+                      width: `${AVATAR_SIZE * 1.5}px`,
+                      height: `${AVATAR_SIZE * 1.5}px`,
+                    }}
                   />
                 </div>
               </Tooltip>
