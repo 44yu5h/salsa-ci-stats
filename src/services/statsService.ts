@@ -26,7 +26,7 @@ export const fetchPipelineStats = async (
 
     const chartData = [
       {
-        id: 'Total Pipelines',
+        id: 'Total',
         data: data.map((d) => ({
           x: new Date(d.date),
           y: d.total,
@@ -70,7 +70,7 @@ export const fetchJobTypeStats = async (
 
     const chartData = [
       {
-        id: 'Total Jobs',
+        id: 'Total',
         data: data.map((d) => ({
           x: new Date(d.date),
           y: d.total,

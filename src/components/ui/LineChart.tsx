@@ -6,8 +6,17 @@ import {
   Avatar,
   Chip,
   Divider,
+  Button,
+  Dropdown,
+  DropdownTrigger,
+  DropdownMenu,
+  DropdownItem,
+  DropdownSection,
+  Switch,
 } from '@heroui/react';
 import { ResponsiveLine } from '@nivo/line';
+import { useState } from 'react';
+import { FaCodeMerge } from 'react-icons/fa6';
 
 import CustomCard from '@/components/ui/CustomCard';
 import {
@@ -67,18 +76,40 @@ const LineChart = ({
     onDurationChange(e.target.value);
   };
 
-  const AVATAR_SIZE = 16;
+  // MR configuration state
+  const [mrEnabled, setMrEnabled] = useState(true);
+  const [avatarSize, setAvatarSize] = useState<
+    'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  >('sm');
+  const [slicesEnabled, setSlicesEnabled] = useState(false);
+
+  // Dynamic avatar size based on selection
+  const getAvatarSize = () => {
+    const baseSize = 22;
+    switch (avatarSize) {
+      case 'xs':
+        return baseSize * 0.5;
+      case 'sm':
+        return baseSize * 0.8;
+      case 'md':
+        return baseSize;
+      case 'lg':
+        return baseSize * 1.2;
+      case 'xl':
+        return baseSize * 1.6;
+    }
+  };
+
+  const AVATAR_SIZE = getAvatarSize();
 
   // Now passing the selectedDuration to the hook to fetch merge requests
   const {
     mergeRequests: visibleMergeRequests,
     isLoading: mergeRequestsLoading,
-  } = useMergeRequests(selectedDuration);
+  } = useMergeRequests(mrEnabled ? selectedDuration : '');
 
   // Grab the main pipeline series for position of merge request markers
-  const pipelineDataSeries = data.find(
-    (series) => series.id === 'Total Pipelines'
-  );
+  const pipelineDataSeries = data.find((series) => series.id === 'Total');
 
   // Custom layer for rendering merge request avatars on the chart
   const MergeRequestAvatarLayer = ({
@@ -88,7 +119,8 @@ const LineChart = ({
     xScale: (value: Date) => number;
     yScale: (value: number) => number;
   }) => {
-    if (!pipelineDataSeries || visibleMergeRequests.length === 0) return null;
+    if (!mrEnabled || !pipelineDataSeries || visibleMergeRequests.length === 0)
+      return null;
 
     return (
       <g>
@@ -159,7 +191,7 @@ const LineChart = ({
                 placement='top'
                 delay={50}
                 closeDelay={50}
-                className='w-64 bg-white shadow-medium rounded-2xl p-2'
+                className='w-64 bg-white shadow-medium rounded-2xl p-2 pointer-events-auto'
               >
                 <div className='flex items-center justify-center cursor-pointer'>
                   <Avatar
@@ -187,7 +219,91 @@ const LineChart = ({
       title={title}
       description={description}
       headerContent={
-        <div className='flex justify-end'>
+        <div className='flex items-center gap-2'>
+          <Dropdown>
+            <DropdownTrigger
+              onPress={() => (!mrEnabled ? setMrEnabled(true) : '')}
+            >
+              <Button
+                isIconOnly
+                size='md'
+                radius='full'
+                className={
+                  mrEnabled ? 'text-purple-600 bg-purple-200' : 'bg-gray-100'
+                }
+              >
+                <FaCodeMerge size={18} />
+              </Button>
+            </DropdownTrigger>
+            <DropdownMenu
+              variant='light'
+              aria-label='Merge Request Options'
+              className='w-72'
+            >
+              <DropdownSection showDivider>
+                <DropdownItem
+                  key='toggle'
+                  className='cursor-default'
+                  textValue='Enable Merge Requests'
+                >
+                  <div className='flex items-center justify-between'>
+                    <span>Enable Merge Requests</span>
+                    <Switch
+                      size='sm'
+                      isSelected={mrEnabled}
+                      onValueChange={setMrEnabled}
+                    />
+                  </div>
+                </DropdownItem>
+              </DropdownSection>
+              <>
+                <DropdownSection title='Merge Request Settings'>
+                  <DropdownItem
+                    key='avatar-size'
+                    className='cursor-default'
+                    isReadOnly={mrEnabled}
+                    textValue='Avatar Size'
+                  >
+                    <div className='flex items-center justify-between'>
+                      <span>Avatar Size</span>
+                      <div className='flex bg-gray-100 rounded-lg'>
+                        {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map(
+                          (size) => (
+                            <Button
+                              key={size}
+                              size='sm'
+                              variant={avatarSize === size ? 'solid' : 'light'}
+                              color={
+                                avatarSize === size ? 'primary' : 'default'
+                              }
+                              className='min-w-8 h-6 px-1 text-xs'
+                              onPress={() => setAvatarSize(size)}
+                            >
+                              {size.toUpperCase()}
+                            </Button>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  </DropdownItem>
+                  <DropdownItem
+                    key='slices'
+                    className='cursor-default'
+                    textValue='Enable x-slices tooltips'
+                  >
+                    <div className='flex items-center justify-between'>
+                      <span>Enable x-slices tooltips</span>
+                      <Switch
+                        size='sm'
+                        isSelected={slicesEnabled}
+                        onValueChange={setSlicesEnabled}
+                      />
+                    </div>
+                  </DropdownItem>
+                </DropdownSection>
+              </>
+            </DropdownMenu>
+          </Dropdown>
           <Select
             size='sm'
             label='Duration'
@@ -206,7 +322,7 @@ const LineChart = ({
       }
     >
       <div className='w-full' style={{ height: `${height}px` }}>
-        {loading || mergeRequestsLoading ? (
+        {loading || (mrEnabled && mergeRequestsLoading) ? (
           <div className='flex items-center justify-center h-full'>
             <Spinner color='primary' />
           </div>
@@ -256,8 +372,8 @@ const LineChart = ({
             }}
             enablePoints={false}
             enableArea={true}
+            enableSlices={mrEnabled ? (slicesEnabled ? 'x' : undefined) : 'x'}
             areaOpacity={0.15}
-            useMesh={true}
             layers={[
               'grid',
               'axes',
@@ -266,7 +382,6 @@ const LineChart = ({
               'lines',
               'points',
               'slices',
-              'mesh',
               'legends',
               MergeRequestAvatarLayer,
             ]}
@@ -310,7 +425,6 @@ const LineChart = ({
               },
             }}
             colors={{ datum: 'color' }}
-            enableSlices='x'
           />
         )}
       </div>

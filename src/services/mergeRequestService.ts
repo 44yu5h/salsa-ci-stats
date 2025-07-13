@@ -23,6 +23,13 @@ export const useMergeRequests = (durationKey: string = '7d') => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Skip fetching if durationKey is empty (when MR is disabled)
+    if (!durationKey) {
+      setMergeRequests([]);
+      setIsLoading(false);
+      return;
+    }
+
     const loadMergeRequests = async () => {
       setIsLoading(true);
       try {
