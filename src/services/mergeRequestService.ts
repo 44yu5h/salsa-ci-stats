@@ -19,19 +19,16 @@ export const fetchMergeRequests = async (
 // Hook to fetch and manage merge requests with
 export const useMergeRequests = (durationKey: string = '7d') => {
   const [mergeRequests, setMergeRequests] = useState<MergeRequest[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     // Skip fetching if durationKey is empty (when MR is disabled)
     if (!durationKey) {
       setMergeRequests([]);
-      setIsLoading(false);
       return;
     }
 
     const loadMergeRequests = async () => {
-      setIsLoading(true);
       try {
         const data = await fetchMergeRequests(durationKey);
         setMergeRequests(data);
@@ -40,14 +37,13 @@ export const useMergeRequests = (durationKey: string = '7d') => {
         setError('Failed to load merge requests');
         console.error(err);
       } finally {
-        setIsLoading(false);
       }
     };
 
     loadMergeRequests();
   }, [durationKey]);
 
-  return { mergeRequests: mergeRequests, isLoading, error };
+  return { mergeRequests: mergeRequests, error };
 };
 
 export interface ChartDataPoint {

@@ -109,10 +109,9 @@ const LineChart = ({
   const AVATAR_SIZE = getAvatarSize();
 
   // Now passing the selectedDuration to the hook to fetch merge requests
-  const {
-    mergeRequests: visibleMergeRequests,
-    isLoading: mergeRequestsLoading,
-  } = useMergeRequests(mrEnabled ? selectedDuration : '');
+  const { mergeRequests: visibleMergeRequests } = useMergeRequests(
+    mrEnabled ? selectedDuration : ''
+  );
 
   // Grab the main pipeline series for position of merge request markers
   const pipelineDataSeries = data.find((series) => series.id === 'Total');
@@ -337,7 +336,7 @@ const LineChart = ({
         }
       >
         <div className='w-full' style={{ height: `${height}px` }}>
-          {loading || (mrEnabled && mergeRequestsLoading) ? (
+          {loading ? (
             <div className='flex items-center justify-center h-full'>
               <Spinner color='primary' />
             </div>
@@ -347,8 +346,8 @@ const LineChart = ({
                 <p className='text-default-500 mb-2'>{error}</p>
                 {onRetry && (
                   <button
-                    onClick={onRetry}
                     className='text-primary hover:underline'
+                    onClick={onRetry}
                   >
                     Retry
                   </button>
