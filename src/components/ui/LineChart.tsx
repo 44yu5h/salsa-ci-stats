@@ -19,6 +19,7 @@ import { useState } from 'react';
 import { FaCodeMerge } from 'react-icons/fa6';
 
 import CustomCard from '@/components/ui/CustomCard';
+import MergeRequestModal from '@/components/ui/MergeRequestModal';
 import {
   useMergeRequests,
   findClosestDataPoint,
@@ -77,11 +78,16 @@ const LineChart = ({
   };
 
   // MR configuration state
-  const [mrEnabled, setMrEnabled] = useState(true);
+  const [mrEnabled, setMrEnabled] = useState(false);
   const [avatarSize, setAvatarSize] = useState<
     'xs' | 'sm' | 'md' | 'lg' | 'xl'
   >('sm');
   const [slicesEnabled, setSlicesEnabled] = useState(false);
+
+  // Modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedMergeRequest, setSelectedMergeRequest] =
+    useState<MergeRequest | null>(null);
 
   // Dynamic avatar size based on selection
   const getAvatarSize = () => {
@@ -121,6 +127,11 @@ const LineChart = ({
   }) => {
     if (!mrEnabled || !pipelineDataSeries || visibleMergeRequests.length === 0)
       return null;
+
+    const handleAvatarClick = (mr: MergeRequest) => {
+      setSelectedMergeRequest(mr);
+      setIsModalOpen(true);
+    };
 
     return (
       <g>
@@ -170,7 +181,7 @@ const LineChart = ({
                     <Divider />
                     <div className='px-2 py-2 max-w-fit'>
                       <p
-                        className='text-xs font-semibold truncate'
+                        className='text-sm font-semibold truncate'
                         style={{
                           display: 'block',
                           maxWidth: '100%',
@@ -193,15 +204,16 @@ const LineChart = ({
                 closeDelay={50}
                 className='w-64 bg-white shadow-medium rounded-2xl p-2 pointer-events-auto'
               >
-                <div className='flex items-center justify-center cursor-pointer'>
+                <div className='flex items-center justify-center cursor-pointer hover:scale-150'>
                   <Avatar
                     src={mr.author_avatar_url}
                     name={mr.author_name.charAt(0)}
-                    className='border-2 border-white shadow-lg hover:shadow-xl hover:scale-150 transition-all duration-100'
+                    className='border-2 border-white shadow-lg hover:shadow-xl transition-all duration-50'
                     style={{
                       width: `${AVATAR_SIZE * 1.5}px`,
                       height: `${AVATAR_SIZE * 1.5}px`,
                     }}
+                    onClick={() => handleAvatarClick(mr)}
                   />
                 </div>
               </Tooltip>
@@ -215,220 +227,230 @@ const LineChart = ({
   // ================== Main LineChart component rendering ==================
 
   return (
-    <CustomCard
-      title={title}
-      description={description}
-      headerContent={
-        <div className='flex items-center gap-2'>
-          <Dropdown>
-            <DropdownTrigger
-              onPress={() => (!mrEnabled ? setMrEnabled(true) : '')}
-            >
-              <Button
-                isIconOnly
-                size='md'
-                radius='full'
-                className={
-                  mrEnabled ? 'text-purple-600 bg-purple-200' : 'bg-gray-100'
-                }
+    <>
+      <CustomCard
+        title={title}
+        description={description}
+        headerContent={
+          <div className='flex items-center gap-2'>
+            <Dropdown>
+              <DropdownTrigger
+                onPress={() => (!mrEnabled ? setMrEnabled(true) : '')}
               >
-                <FaCodeMerge size={18} />
-              </Button>
-            </DropdownTrigger>
-            <DropdownMenu
-              variant='light'
-              aria-label='Merge Request Options'
-              className='w-72'
-            >
-              <DropdownSection showDivider>
-                <DropdownItem
-                  key='toggle'
-                  className='cursor-default'
-                  textValue='Enable Merge Requests'
+                <Button
+                  isIconOnly
+                  size='md'
+                  radius='full'
+                  className={
+                    mrEnabled ? 'text-purple-600 bg-purple-200' : 'bg-gray-100'
+                  }
                 >
-                  <div className='flex items-center justify-between'>
-                    <span>Enable Merge Requests</span>
-                    <Switch
-                      size='sm'
-                      isSelected={mrEnabled}
-                      onValueChange={setMrEnabled}
-                    />
-                  </div>
-                </DropdownItem>
-              </DropdownSection>
-              <>
-                <DropdownSection title='Merge Request Settings'>
+                  <FaCodeMerge size={18} />
+                </Button>
+              </DropdownTrigger>
+              <DropdownMenu
+                variant='light'
+                aria-label='Merge Request Options'
+                className='w-72'
+              >
+                <DropdownSection showDivider>
                   <DropdownItem
-                    key='avatar-size'
+                    key='toggle'
                     className='cursor-default'
-                    isReadOnly={mrEnabled}
-                    textValue='Avatar Size'
+                    textValue='Enable Merge Requests'
                   >
                     <div className='flex items-center justify-between'>
-                      <span>Avatar Size</span>
-                      <div className='flex bg-gray-100 rounded-lg'>
-                        {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map(
-                          (size) => (
-                            <Button
-                              key={size}
-                              size='sm'
-                              variant={avatarSize === size ? 'solid' : 'light'}
-                              color={
-                                avatarSize === size ? 'primary' : 'default'
-                              }
-                              className='min-w-8 h-6 px-1 text-xs'
-                              onPress={() => setAvatarSize(size)}
-                            >
-                              {size.toUpperCase()}
-                            </Button>
-                          )
-                        )}
-                      </div>
-                    </div>
-                  </DropdownItem>
-                  <DropdownItem
-                    key='slices'
-                    className='cursor-default'
-                    textValue='Enable x-slices tooltips'
-                  >
-                    <div className='flex items-center justify-between'>
-                      <span>Enable x-slices tooltips</span>
+                      <span>Enable Merge Requests</span>
                       <Switch
                         size='sm'
-                        isSelected={slicesEnabled}
-                        onValueChange={setSlicesEnabled}
+                        isSelected={mrEnabled}
+                        onValueChange={setMrEnabled}
                       />
                     </div>
                   </DropdownItem>
                 </DropdownSection>
-              </>
-            </DropdownMenu>
-          </Dropdown>
-          <Select
-            size='sm'
-            label='Duration'
-            style={{ padding: '0 25px' }}
-            radius='full'
-            defaultSelectedKeys={[selectedDuration]}
-            value={selectedDuration}
-            className='w-40'
-            onChange={handleDurationChange}
-          >
-            {durationOptions.map((option) => (
-              <SelectItem key={option.key}>{option.label}</SelectItem>
-            ))}
-          </Select>
-        </div>
-      }
-    >
-      <div className='w-full' style={{ height: `${height}px` }}>
-        {loading || (mrEnabled && mergeRequestsLoading) ? (
-          <div className='flex items-center justify-center h-full'>
-            <Spinner color='primary' />
+                <>
+                  <DropdownSection title='Merge Request Settings'>
+                    <DropdownItem
+                      key='avatar-size'
+                      className='cursor-default'
+                      isReadOnly={mrEnabled}
+                      textValue='Avatar Size'
+                    >
+                      <div className='flex items-center justify-between'>
+                        <span>Avatar Size</span>
+                        <div className='flex bg-gray-100 rounded-lg'>
+                          {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map(
+                            (size) => (
+                              <Button
+                                key={size}
+                                size='sm'
+                                variant={
+                                  avatarSize === size ? 'solid' : 'light'
+                                }
+                                color={
+                                  avatarSize === size ? 'primary' : 'default'
+                                }
+                                className='min-w-8 h-6 px-1 text-xs'
+                                onPress={() => setAvatarSize(size)}
+                              >
+                                {size.toUpperCase()}
+                              </Button>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    </DropdownItem>
+                    <DropdownItem
+                      key='slices'
+                      className='cursor-default'
+                      textValue='Enable x-slices tooltips'
+                    >
+                      <div className='flex items-center justify-between'>
+                        <span>Enable x-slices tooltips</span>
+                        <Switch
+                          size='sm'
+                          isSelected={slicesEnabled}
+                          onValueChange={setSlicesEnabled}
+                        />
+                      </div>
+                    </DropdownItem>
+                  </DropdownSection>
+                </>
+              </DropdownMenu>
+            </Dropdown>
+            <Select
+              size='sm'
+              label='Duration'
+              style={{ padding: '0 25px' }}
+              radius='full'
+              defaultSelectedKeys={[selectedDuration]}
+              value={selectedDuration}
+              className='w-40'
+              onChange={handleDurationChange}
+            >
+              {durationOptions.map((option) => (
+                <SelectItem key={option.key}>{option.label}</SelectItem>
+              ))}
+            </Select>
           </div>
-        ) : error ? (
-          <div className='flex items-center justify-center h-full'>
-            <div className='text-center'>
-              <p className='text-default-500 mb-2'>{error}</p>
-              {onRetry && (
-                <button
-                  onClick={onRetry}
-                  className='text-primary hover:underline'
-                >
-                  Retry
-                </button>
-              )}
+        }
+      >
+        <div className='w-full' style={{ height: `${height}px` }}>
+          {loading || (mrEnabled && mergeRequestsLoading) ? (
+            <div className='flex items-center justify-center h-full'>
+              <Spinner color='primary' />
             </div>
-          </div>
-        ) : data.length === 0 ? (
-          <div className='flex items-center justify-center h-full'>
-            <p className='text-default-500'>
-              No data available for the selected period
-            </p>
-          </div>
-        ) : (
-          <ResponsiveLine
-            data={data}
-            margin={{ top: 10, right: 30, bottom: 50, left: 40 }}
-            xScale={{
-              type: 'time',
-              format: 'native',
-            }}
-            xFormat={(date) => formatDate(date as Date)}
-            yScale={{
-              type: 'linear',
-              min: 0,
-              max: 'auto',
-            }}
-            curve='monotoneX'
-            axisBottom={{
-              format: formatDate,
-              tickValues:
-                selectedDuration === '24h'
-                  ? 8
-                  : selectedDuration === '7d'
+          ) : error ? (
+            <div className='flex items-center justify-center h-full'>
+              <div className='text-center'>
+                <p className='text-default-500 mb-2'>{error}</p>
+                {onRetry && (
+                  <button
+                    onClick={onRetry}
+                    className='text-primary hover:underline'
+                  >
+                    Retry
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : data.length === 0 ? (
+            <div className='flex items-center justify-center h-full'>
+              <p className='text-default-500'>
+                No data available for the selected period
+              </p>
+            </div>
+          ) : (
+            <ResponsiveLine
+              data={data}
+              margin={{ top: 10, right: 30, bottom: 50, left: 40 }}
+              xScale={{
+                type: 'time',
+                format: 'native',
+              }}
+              xFormat={(date) => formatDate(date as Date)}
+              yScale={{
+                type: 'linear',
+                min: 0,
+                max: 'auto',
+              }}
+              curve='monotoneX'
+              axisBottom={{
+                format: formatDate,
+                tickValues:
+                  selectedDuration === '24h'
                     ? 8
-                    : 9,
-            }}
-            enablePoints={false}
-            enableArea={true}
-            enableSlices={mrEnabled ? (slicesEnabled ? 'x' : undefined) : 'x'}
-            areaOpacity={0.15}
-            layers={[
-              'grid',
-              'axes',
-              'areas',
-              'crosshair',
-              'lines',
-              'points',
-              'slices',
-              'legends',
-              MergeRequestAvatarLayer,
-            ]}
-            legends={[
-              {
-                anchor: 'bottom-right',
-                direction: 'row',
-                justify: false,
-                translateY: 52,
-                itemsSpacing: 0,
-                itemDirection: 'left-to-right',
-                itemWidth: 80,
-                itemHeight: 20,
-                symbolSize: 12,
-                symbolShape: 'circle',
-                itemOpacity: 0.5,
-              },
-            ]}
-            theme={{
-              axis: {
-                ticks: {
-                  text: {
-                    fontSize: 12,
-                    fill: '#bbb',
+                    : selectedDuration === '7d'
+                      ? 8
+                      : 9,
+              }}
+              enablePoints={false}
+              enableArea={true}
+              enableSlices={mrEnabled ? (slicesEnabled ? 'x' : undefined) : 'x'}
+              areaOpacity={0.15}
+              layers={[
+                'grid',
+                'axes',
+                'areas',
+                'crosshair',
+                'lines',
+                'points',
+                'slices',
+                'legends',
+                MergeRequestAvatarLayer,
+              ]}
+              legends={[
+                {
+                  anchor: 'bottom-right',
+                  direction: 'row',
+                  justify: false,
+                  translateY: 52,
+                  itemsSpacing: 0,
+                  itemDirection: 'left-to-right',
+                  itemWidth: 80,
+                  itemHeight: 20,
+                  symbolSize: 12,
+                  symbolShape: 'circle',
+                  itemOpacity: 0.5,
+                },
+              ]}
+              theme={{
+                axis: {
+                  ticks: {
+                    text: {
+                      fontSize: 12,
+                      fill: '#bbb',
+                    },
                   },
                 },
-              },
-              grid: {
-                line: {
-                  stroke: '#eaeaea',
-                  strokeWidth: 1,
+                grid: {
+                  line: {
+                    stroke: '#eaeaea',
+                    strokeWidth: 1,
+                  },
                 },
-              },
-              tooltip: {
-                container: {
-                  backgroundColor: 'white',
-                  boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
-                  borderRadius: '20px',
-                  padding: '10px 15px',
+                tooltip: {
+                  container: {
+                    backgroundColor: 'white',
+                    boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
+                    borderRadius: '20px',
+                    padding: '10px 15px',
+                  },
                 },
-              },
-            }}
-            colors={{ datum: 'color' }}
-          />
-        )}
-      </div>
-    </CustomCard>
+              }}
+              colors={{ datum: 'color' }}
+            />
+          )}
+        </div>
+      </CustomCard>
+
+      <MergeRequestModal
+        isOpen={isModalOpen}
+        mergeRequest={selectedMergeRequest}
+        onClose={() => setIsModalOpen(false)}
+      />
+    </>
   );
 };
 
