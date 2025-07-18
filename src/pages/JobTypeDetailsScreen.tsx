@@ -239,6 +239,7 @@ export default function JobTypeDetailsScreen() {
           title='Recent Jobs'
           description={`Showing jobs of type "${jobType.name}"`}
           emptyMessage='No jobs found for this job type'
+          entityType='job'
           renderEntity={(job) => (
             <EntityCard
               title={`#${job.job_id}`}

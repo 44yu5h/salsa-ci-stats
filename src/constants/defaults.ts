@@ -2,6 +2,9 @@ export const DEFAULT_LINE_CHART_DURATION = '7d';
 export const DEFAULT_ENTITY_GRID_PAGE_LIMIT = 36;
 export const DEFAULT_SORT = { field: 'started_at', order: 'DESC' };
 
+export const DEFAULT_MAX_FILTER_DURATION_JOBS = 4 * 60 * 60; // 4 hour in seconds
+export const DEFAULT_MAX_FILTER_DURATION_PIPELINES = 24 * 60 * 60;
+
 // For all options (dropdown/select)
 export interface Option {
   key: string;

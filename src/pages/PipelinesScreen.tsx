@@ -161,6 +161,7 @@ export default function PipelinesScreen() {
           title='Browse all Pipelines'
           description={`Showing ${totalPipelines} pipelines`}
           emptyMessage='No pipelines found with the current filters'
+          entityType='pipeline'
           renderEntity={(pipeline) => (
             <EntityCard
               title={`#${pipeline.pipeline_id}`}

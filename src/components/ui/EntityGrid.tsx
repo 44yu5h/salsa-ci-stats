@@ -37,6 +37,8 @@ import {
   DEFAULT_SORT,
   DEFAULT_SORT_OPTIONS,
   DEFAULT_STATUS_OPTIONS,
+  DEFAULT_MAX_FILTER_DURATION_JOBS,
+  DEFAULT_MAX_FILTER_DURATION_PIPELINES,
   type Option,
 } from '@/constants/defaults';
 
@@ -55,6 +57,7 @@ export interface EntityGridProps<T> {
   defaultPageSize?: number;
   showDurationFilter?: boolean;
   showDateFilter?: boolean;
+  entityType?: 'job' | 'pipeline' | 'project';
   gridClassName?: string;
   emptyMessage?: string;
   title?: string;
@@ -75,14 +78,21 @@ export default function EntityGrid<T>({
   defaultPageSize = DEFAULT_ENTITY_GRID_PAGE_LIMIT,
   showDurationFilter = true,
   showDateFilter = true,
+  entityType = 'job',
   emptyMessage = 'No items found with the current filters',
 }: EntityGridProps<T>) {
+  const maxFilterDuration =
+    entityType === 'pipeline'
+      ? DEFAULT_MAX_FILTER_DURATION_PIPELINES
+      : DEFAULT_MAX_FILTER_DURATION_JOBS;
+
   // Sorting, filtering and pagination states
   const [sortBy, setSortBy] = useState(defaultSort.field);
   const [sortOrder, setSortOrder] = useState(defaultSort.order);
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [durationRange, setDurationRange] = useState<[number, number]>([
-    0, 3600,
+    0,
+    maxFilterDuration,
   ]);
   const [dateRange, setDateRange] = useState<RangeValue<DateValue> | null>(
     null
@@ -95,7 +105,7 @@ export default function EntityGrid<T>({
   const [appliedStatusFilter, setAppliedStatusFilter] = useState<string[]>([]);
   const [appliedDurationRange, setAppliedDurationRange] = useState<
     [number, number]
-  >([0, 3600]);
+  >([0, maxFilterDuration]);
   const [appliedDateRange, setAppliedDateRange] =
     useState<RangeValue<DateValue> | null>(null);
 
@@ -143,7 +153,7 @@ export default function EntityGrid<T>({
       const filterDuration = updates.applyFilters
         ? durationRange
         : appliedDurationRange;
-      if (filterDuration[0] > 0 || filterDuration[1] < 3600) {
+      if (filterDuration[0] > 0 || filterDuration[1] < maxFilterDuration) {
         params.minDuration = filterDuration[0];
         params.maxDuration = filterDuration[1];
       }
@@ -190,12 +200,12 @@ export default function EntityGrid<T>({
   const handleResetFilters = useCallback(() => {
     // Reset filter states
     setStatusFilter([]);
-    setDurationRange([0, 3600]);
+    setDurationRange([0, maxFilterDuration]);
     setDateRange(null);
 
     // Reset applied filter states
     setAppliedStatusFilter([]);
-    setAppliedDurationRange([0, 3600]);
+    setAppliedDurationRange([0, maxFilterDuration]);
     setAppliedDateRange(null);
 
     // Fetch now with default params
@@ -204,7 +214,7 @@ export default function EntityGrid<T>({
       sortOrder: defaultSort.order,
       page: 1,
     });
-  }, [applyFiltersAndFetch, defaultSort]);
+  }, [applyFiltersAndFetch, defaultSort, maxFilterDuration]);
 
   const handleApplyFilters = useCallback(() => {
     applyFiltersAndFetch({ page: 1, applyFilters: true });
@@ -220,7 +230,7 @@ export default function EntityGrid<T>({
   const hasActiveFilters =
     appliedStatusFilter.length > 0 ||
     appliedDurationRange[0] > 0 ||
-    appliedDurationRange[1] < 3600 ||
+    appliedDurationRange[1] < maxFilterDuration ||
     appliedDateRange !== null;
 
   return (
@@ -399,7 +409,7 @@ export default function EntityGrid<T>({
                         label='Duration Range (seconds)'
                         size='lg'
                         step={10}
-                        maxValue={3600 * 4} // 4 hours
+                        maxValue={maxFilterDuration}
                         minValue={0}
                         value={durationRange}
                         className='max-w-full text-gray-600 opacity-85'
