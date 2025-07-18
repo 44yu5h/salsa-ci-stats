@@ -32,35 +32,13 @@ import { TbFilter, TbFilterFilled } from 'react-icons/tb';
 
 import CustomCard from '@/components/ui/CustomCard';
 import { formatDuration } from '@/utils/formatters';
-
-export interface FilterOption {
-  value: string;
-  label: string;
-}
-
-export interface SortOption {
-  key: string;
-  label: string;
-}
-
-// Default status options for filter - ones that are actually reported by gitlab API
-const DEFAULT_STATUS_OPTIONS: FilterOption[] = [
-  { value: 'success', label: 'Passed' },
-  { value: 'failed', label: 'Failed' },
-  { value: 'running', label: 'Running' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'canceled', label: 'Canceled' },
-  { value: 'manual', label: 'Manual' },
-  { value: 'created', label: 'Created' },
-];
-
-// Default sort options for the grid
-const DEFAULT_SORT_OPTIONS: SortOption[] = [
-  { key: 'started_at', label: 'Start Time' },
-  { key: 'finished_at', label: 'Finish Time' },
-  { key: 'duration', label: 'Duration' },
-  { key: 'status', label: 'Status' },
-];
+import {
+  DEFAULT_ENTITY_GRID_PAGE_LIMIT,
+  DEFAULT_SORT,
+  DEFAULT_SORT_OPTIONS,
+  DEFAULT_STATUS_OPTIONS,
+  type Option,
+} from '@/constants/defaults';
 
 export interface EntityGridProps<T> {
   entities: T[];
@@ -68,11 +46,11 @@ export interface EntityGridProps<T> {
   loading: boolean;
   totalItems: number;
   onFetch: (params: JobFilterParams) => Promise<void>;
-  sortOptions?: SortOption[];
-  statusOptions?: FilterOption[];
+  sortOptions?: Option[];
+  statusOptions?: Option[];
   defaultSort?: {
     field: string;
-    order: 'ASC' | 'DESC';
+    order: string;
   };
   defaultPageSize?: number;
   showDurationFilter?: boolean;
@@ -93,8 +71,8 @@ export default function EntityGrid<T>({
   onFetch,
   sortOptions = DEFAULT_SORT_OPTIONS,
   statusOptions = DEFAULT_STATUS_OPTIONS,
-  defaultSort = { field: 'started_at', order: 'DESC' },
-  defaultPageSize = 36,
+  defaultSort = DEFAULT_SORT,
+  defaultPageSize = DEFAULT_ENTITY_GRID_PAGE_LIMIT,
   showDurationFilter = true,
   showDateFilter = true,
   emptyMessage = 'No items found with the current filters',
@@ -134,8 +112,7 @@ export default function EntityGrid<T>({
     ) => {
       // Update state first if needed
       if (updates.sortBy !== undefined) setSortBy(updates.sortBy);
-      if (updates.sortOrder !== undefined)
-        setSortOrder(updates.sortOrder as 'ASC' | 'DESC');
+      if (updates.sortOrder !== undefined) setSortOrder(updates.sortOrder);
       if (updates.page !== undefined) setCurrentPage(updates.page);
       if (updates.limit !== undefined) setPageSize(updates.limit);
 
@@ -403,7 +380,7 @@ export default function EntityGrid<T>({
                           }}
                         >
                           {statusOptions.map((status) => (
-                            <Checkbox key={status.value} value={status.value}>
+                            <Checkbox key={status.key} value={status.key}>
                               {status.label}
                             </Checkbox>
                           ))}

@@ -26,25 +26,13 @@ import {
   type MergeRequest,
   type ChartDataPoint,
 } from '@/services/mergeRequestService';
+import { DEFAULT_DURATION_OPTIONS, type Option } from '@/constants/defaults';
 
 export interface ChartDataSeries {
   id: string;
   data: ChartDataPoint[];
   color: string;
 }
-
-export interface DurationOption {
-  key: string;
-  label: string;
-}
-
-const DEFAULT_DURATIONS: DurationOption[] = [
-  { key: '24h', label: 'Last 24 Hours' },
-  { key: '7d', label: 'Last 7 Days' },
-  { key: '30d', label: 'Last 30 Days' },
-  { key: '6m', label: 'Last 6 Months' },
-  { key: '1y', label: 'Last Year' },
-];
 
 interface LineChartProps {
   title: string;
@@ -55,7 +43,7 @@ interface LineChartProps {
   onRetry?: () => void;
   selectedDuration: string;
   onDurationChange: (duration: string) => void;
-  durationOptions?: DurationOption[];
+  durationOptions?: Option[];
   formatDate: (date: Date) => string;
   height?: number;
 }
@@ -69,7 +57,7 @@ const LineChart = ({
   onRetry,
   selectedDuration,
   onDurationChange,
-  durationOptions = DEFAULT_DURATIONS,
+  durationOptions = DEFAULT_DURATION_OPTIONS,
   formatDate,
   height = 350,
 }: LineChartProps) => {
