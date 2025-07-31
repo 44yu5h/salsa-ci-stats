@@ -8,6 +8,8 @@ pages:
     - npm ci
     - npm run build
     - mv dist public
+    # Redirect all SPA routes to index.html
+    - echo "/ci-dashboard/*  /ci-dashboard/index.html  200" > public/_redirects
   artifacts:
     paths:
       - public
