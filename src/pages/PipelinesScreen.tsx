@@ -182,13 +182,6 @@ export default function PipelinesScreen() {
             />
           )}
           defaultSort={{ field: 'created_at', order: 'DESC' }}
-          sortOptions={[
-            { key: 'created_at', label: 'Created Time' },
-            { key: 'started_at', label: 'Start Time' },
-            { key: 'finished_at', label: 'Finish Time' },
-            { key: 'duration', label: 'Duration' },
-            { key: 'status', label: 'Status' },
-          ]}
           onFetch={fetchPipelines}
         />
       </div>
