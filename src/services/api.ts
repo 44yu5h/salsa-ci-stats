@@ -118,6 +118,13 @@ export interface MergeRequest {
   author_avatar_url: string;
 }
 
+export interface PackagesResponse {
+  packages: Package[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export const jobsAPI = {
   getUniqueJobs: () => api.get<{ name: string }[]>('/job-types'),
   getPackagesByJobName: (jobName: string) =>
@@ -144,6 +151,8 @@ export const pipelinesAPI = {
 export const packagesAPI = {
   getList: () => api.get<Package[]>('/packages/list'),
   getById: (packageId: number) => api.get<Package>(`/packages/${packageId}`),
+  getAll: (params?: JobFilterParams) =>
+    api.get<PackagesResponse>('/packages/all', { params }),
 };
 
 export const jobTypesAPI = {

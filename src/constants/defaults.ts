@@ -30,8 +30,21 @@ export const DEFAULT_STATUS_OPTIONS: Option[] = [
 ];
 
 export const DEFAULT_SORT_OPTIONS: Option[] = [
-  { key: 'started_at', label: 'Start Time' },
-  { key: 'finished_at', label: 'Finish Time' },
+  { key: 'created_at', label: 'Created' },
+  { key: 'started_at', label: 'Started' },
+  { key: 'finished_at', label: 'Finished' },
   { key: 'duration', label: 'Duration' },
   { key: 'status', label: 'Status' },
+];
+
+export const PROJECT_SORT_OPTIONS: Option[] = [
+  { key: 'name', label: 'Name' },
+  { key: 'created_at', label: 'Created' },
+  { key: 'updated_at', label: 'Updated' },
+  { key: 'last_activity_at', label: 'Last Activity' },
+];
+
+export const PROJECT_STATUS_OPTIONS: Option[] = [
+  { key: 'active', label: 'Active' },
+  { key: 'inactive', label: 'Inactive' },
 ];

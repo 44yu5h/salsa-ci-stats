@@ -6,6 +6,7 @@ import DesktopOnlyView from '@/components/DesktopOnlyView';
 import HomeScreen from '@/pages/HomeScreen';
 import JobTypeDetailsScreen from '@/pages/JobTypeDetailsScreen';
 import PipelinesScreen from '@/pages/PipelinesScreen';
+import ProjectsScreen from '@/pages/ProjectsScreen';
 
 function App() {
   const isMaintenanceMode = import.meta.env.VITE_MAINTENANCE_MODE === 'true';
@@ -23,7 +24,7 @@ function App() {
         <Route index element={<div>Job Types Page</div>} />
         <Route path=':jobTypeName' element={<JobTypeDetailsScreen />} />
       </Route>
-      <Route path='/packages' element={<div>Packages Page</div>} />
+      <Route path='/projects' element={<ProjectsScreen />} />
       <Route path='/pipelines' element={<PipelinesScreen />} />
     </Routes>
   );

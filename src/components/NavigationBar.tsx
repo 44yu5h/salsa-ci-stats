@@ -17,12 +17,12 @@ const NavigationBar = () => {
     { href: '/', label: 'Home' },
     { href: '/pipelines', label: 'Pipelines' },
     { href: '/jobs', label: 'Jobs' },
-    { href: '/packages', label: 'Packages' },
+    { href: '/projects', label: 'Projects' },
   ];
 
   const handleNavigation = (href: string) => {
     if (location.pathname === href) return;
-    if (href === '/packages' || href === '/jobs') {
+    if (href === '/jobs') {
       // Show a toast for upcoming features
       addToast({
         title:
