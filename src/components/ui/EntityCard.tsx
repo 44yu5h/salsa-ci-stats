@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button, Chip, Divider, Link } from '@heroui/react';
 import { LuPackage2 } from 'react-icons/lu';
+import { IoDocumentTextOutline } from 'react-icons/io5';
 
 import GitlabChips from '@/components/ui/GitlabChips';
 import { GitlabIcon } from '@/components/icons';
@@ -33,6 +34,8 @@ interface TimeInfo {
   started_at?: string;
   finished_at?: string;
   duration?: number;
+  updated_at?: string;
+  last_activity_at?: string;
 }
 
 interface EntityCardProps {
@@ -73,12 +76,15 @@ const EntityCard: React.FC<EntityCardProps> = ({
         {/* Header with Icon and Title */}
         <div className='flex items-center'>
           {icon && <div className='mr-3'>{icon}</div>}
-          <Chip variant='flat' className='text-md font-bold bg-zinc-100'>
+          <Chip
+            variant='flat'
+            className='min-w-0 overflow-clip text-md font-bold bg-zinc-100'
+          >
             {title}
           </Chip>
         </div>
 
-        {project && (
+        {!packageInfo && (
           <GitlabChips
             status={status}
             iconOnly={!isHovered}
@@ -133,11 +139,46 @@ const EntityCard: React.FC<EntityCardProps> = ({
 
         {/* ----------- Package Information ----------- */}
         {packageInfo && (
-          <div className='text-sm'>
-            <div className='font-semibold'>Package: {packageInfo.name}</div>
-            {packageInfo.version && <div>Version: {packageInfo.version}</div>}
-            {packageInfo.description !== undefined && (
-              <div>Dependencies: {packageInfo.description}</div>
+          <div className='text-sm space-y-3'>
+            {/* Status & Last Activity At */}
+            <div className='grid grid-cols-5 gap-2'>
+              {packageInfo.isActive !== undefined && (
+                <div className='flex flex-col col-span-2'>
+                  <span className='text-gray-500 text-xs mb-1'>Status</span>
+                  <Chip
+                    variant='flat'
+                    size='sm'
+                    color={packageInfo.isActive ? 'success' : 'default'}
+                  >
+                    {packageInfo.isActive ? 'Active' : 'Inactive'}
+                  </Chip>
+                </div>
+              )}
+
+              {timeInfo?.last_activity_at && (
+                <div className='flex flex-col col-span-3'>
+                  <span className='text-gray-500 text-xs'>
+                    Last Activity At
+                  </span>
+                  <span className='font-medium'>
+                    {new Date(timeInfo.last_activity_at).toLocaleString() ||
+                      '--'}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Description */}
+            {packageInfo.description && (
+              <div className='flex flex-col'>
+                <div className='flex items-center gap-1'>
+                  <IoDocumentTextOutline className='text-gray-500' />
+                  <span className='text-gray-500 text-xs'>Description</span>
+                </div>
+                <p className='text-sm line-clamp-2 text-gray-700 mt-1'>
+                  {packageInfo.description || 'No description available'}
+                </p>
+              </div>
             )}
           </div>
         )}
@@ -219,16 +260,22 @@ const EntityCard: React.FC<EntityCardProps> = ({
             {timeInfo && (
               <div className='flex flex-col ml-auto text-right'>
                 <span className='text-gray-900 text-xs font-semibold'>
-                  Started & finished at
+                  {packageInfo
+                    ? 'Created & updated at'
+                    : 'Started & finished at'}
                 </span>
                 <span className='text-xs font-medium text-left truncate'>
-                  {timeInfo.started_at
-                    ? new Date(timeInfo.started_at).toLocaleString()
+                  {timeInfo.created_at || timeInfo.started_at
+                    ? new Date(
+                        (timeInfo.created_at || timeInfo.started_at) as string
+                      ).toLocaleString()
                     : '--'}
                 </span>
                 <span className='text-xs font-medium text-left truncate'>
-                  {timeInfo.finished_at
-                    ? new Date(timeInfo.finished_at).toLocaleString()
+                  {timeInfo.finished_at || timeInfo.updated_at
+                    ? new Date(
+                        (timeInfo.finished_at || timeInfo.updated_at) as string
+                      ).toLocaleString()
                     : '--'}
                 </span>
               </div>

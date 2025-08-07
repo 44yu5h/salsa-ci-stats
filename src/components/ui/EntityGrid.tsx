@@ -55,6 +55,7 @@ export interface EntityGridProps<T> {
     order: string;
   };
   defaultPageSize?: number;
+  showFilters?: boolean;
   showDurationFilter?: boolean;
   showDateFilter?: boolean;
   entityType?: 'job' | 'pipeline' | 'project';
@@ -76,6 +77,7 @@ export default function EntityGrid<T>({
   statusOptions = DEFAULT_STATUS_OPTIONS,
   defaultSort = DEFAULT_SORT,
   defaultPageSize = DEFAULT_ENTITY_GRID_PAGE_LIMIT,
+  showFilters = true,
   showDurationFilter = true,
   showDateFilter = true,
   entityType = 'job',
@@ -276,19 +278,21 @@ export default function EntityGrid<T>({
             </Dropdown>
 
             {/* Filter button */}
-            <Button
-              isIconOnly
-              radius='full'
-              size='lg'
-              className='bg-white bg-opacity-50'
-              onPress={onOpen}
-            >
-              {hasActiveFilters ? (
-                <TbFilterFilled size={24} />
-              ) : (
-                <TbFilter size={24} />
-              )}
-            </Button>
+            {showFilters && (
+              <Button
+                isIconOnly
+                radius='full'
+                size='lg'
+                className='bg-white bg-opacity-50'
+                onPress={onOpen}
+              >
+                {hasActiveFilters ? (
+                  <TbFilterFilled size={24} />
+                ) : (
+                  <TbFilter size={24} />
+                )}
+              </Button>
+            )}
 
             {/* Items per page selector */}
             <Select
@@ -355,126 +359,132 @@ export default function EntityGrid<T>({
       </CustomCard>
 
       {/* Filter Modal */}
-      <Modal
-        isOpen={isOpen}
-        size='2xl'
-        className='rounded-[24px]'
-        onOpenChange={onOpenChange}
-      >
-        <ModalContent>
-          {() => (
-            <>
-              <ModalHeader className='flex flex-col gap-1'>
-                <h3 className='text-lg font-bold'>Filter Items</h3>
-                <p className='text-sm text-default-500'>
-                  The options below allow you to filter the items in the grid.
-                </p>
-              </ModalHeader>
-              <ModalBody className='py-6'>
-                <div className='space-y-6'>
-                  {/* Status filter */}
-                  {statusOptions.length > 0 && (
-                    <div>
-                      <h4 className='text-md font-semibold mb-4'>Status</h4>
-                      <CheckboxGroup
-                        value={statusFilter}
-                        onChange={setStatusFilter as (values: string[]) => void}
-                      >
-                        <div
-                          className={`grid gap-3`}
-                          style={{
-                            gridTemplateColumns: `repeat(${Math.min(
-                              statusOptions.length,
-                              4
-                            )}, minmax(0, 1fr))`,
-                          }}
-                        >
-                          {statusOptions.map((status) => (
-                            <Checkbox key={status.key} value={status.key}>
-                              {status.label}
-                            </Checkbox>
-                          ))}
-                        </div>
-                      </CheckboxGroup>
-                    </div>
-                  )}
-
-                  <Divider />
-
-                  {/* Duration range filter */}
-                  {showDurationFilter && (
-                    <div>
-                      <h4 className='text-md font-semibold mb-4'>Duration</h4>
-                      <Slider
-                        label='Duration Range (seconds)'
-                        size='lg'
-                        step={10}
-                        maxValue={maxFilterDuration}
-                        minValue={0}
-                        value={durationRange}
-                        className='max-w-full text-gray-600 opacity-85'
-                        onChange={(value) => {
-                          let newRange: [number, number];
-                          if (Array.isArray(value)) {
-                            newRange = value as [number, number];
-                            setDurationRange(newRange);
+      {showFilters && (
+        <Modal
+          isOpen={isOpen}
+          size='2xl'
+          className='rounded-[24px]'
+          onOpenChange={onOpenChange}
+        >
+          <ModalContent>
+            {() => (
+              <>
+                <ModalHeader className='flex flex-col gap-1'>
+                  <h3 className='text-lg font-bold'>Filter Items</h3>
+                  <p className='text-sm text-default-500'>
+                    The options below allow you to filter the items in the grid.
+                  </p>
+                </ModalHeader>
+                <ModalBody className='py-6'>
+                  <div className='space-y-6'>
+                    {/* Status filter */}
+                    {statusOptions.length > 0 && (
+                      <div>
+                        <h4 className='text-md font-semibold mb-4'>Status</h4>
+                        <CheckboxGroup
+                          value={statusFilter}
+                          onChange={
+                            setStatusFilter as (values: string[]) => void
                           }
-                        }}
-                      />
-                      <div className='text-sm text-default-500 mt-3'>
-                        {formatDuration(durationRange[0])} -{' '}
-                        {formatDuration(durationRange[1])}
+                        >
+                          <div
+                            className={`grid gap-3`}
+                            style={{
+                              gridTemplateColumns: `repeat(${Math.min(
+                                statusOptions.length,
+                                4
+                              )}, minmax(0, 1fr))`,
+                            }}
+                          >
+                            {statusOptions.map((status) => (
+                              <Checkbox key={status.key} value={status.key}>
+                                {status.label}
+                              </Checkbox>
+                            ))}
+                          </div>
+                        </CheckboxGroup>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  <Divider />
+                    <Divider />
 
-                  {/* Date range picker */}
-                  {showDateFilter && (
-                    <div>
-                      <h4 className='text-md font-semibold mb-4'>Date Range</h4>
-                      <DateRangePicker
-                        showMonthAndYearPickers
-                        label='Select date range'
-                        aria-label='Date range picker for filtering'
-                        value={dateRange}
-                        className='max-w-full'
-                        onChange={setDateRange}
-                      />
-                    </div>
-                  )}
-                </div>
-              </ModalBody>
-              <ModalFooter>
-                <Button
-                  radius='full'
-                  size='lg'
-                  className=''
-                  variant='bordered'
-                  onPress={() => {
-                    handleResetFilters();
-                    onOpenChange();
-                  }}
-                >
-                  Reset All
-                </Button>
-                <Button
-                  radius='full'
-                  size='lg'
-                  className='bg-tint bg-opacity-80'
-                  onPress={() => {
-                    handleApplyFilters();
-                    onOpenChange();
-                  }}
-                >
-                  Apply Filters
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
+                    {/* Duration range filter */}
+                    {showDurationFilter && (
+                      <div>
+                        <h4 className='text-md font-semibold mb-4'>Duration</h4>
+                        <Slider
+                          label='Duration Range (seconds)'
+                          size='lg'
+                          step={10}
+                          maxValue={maxFilterDuration}
+                          minValue={0}
+                          value={durationRange}
+                          className='max-w-full text-gray-600 opacity-85'
+                          onChange={(value) => {
+                            let newRange: [number, number];
+                            if (Array.isArray(value)) {
+                              newRange = value as [number, number];
+                              setDurationRange(newRange);
+                            }
+                          }}
+                        />
+                        <div className='text-sm text-default-500 mt-3'>
+                          {formatDuration(durationRange[0])} -{' '}
+                          {formatDuration(durationRange[1])}
+                        </div>
+                      </div>
+                    )}
+
+                    <Divider />
+
+                    {/* Date range picker */}
+                    {showDateFilter && (
+                      <div>
+                        <h4 className='text-md font-semibold mb-4'>
+                          Date Range
+                        </h4>
+                        <DateRangePicker
+                          showMonthAndYearPickers
+                          label='Select date range'
+                          aria-label='Date range picker for filtering'
+                          value={dateRange}
+                          className='max-w-full'
+                          onChange={setDateRange}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </ModalBody>
+                <ModalFooter>
+                  <Button
+                    radius='full'
+                    size='lg'
+                    className=''
+                    variant='bordered'
+                    onPress={() => {
+                      handleResetFilters();
+                      onOpenChange();
+                    }}
+                  >
+                    Reset All
+                  </Button>
+                  <Button
+                    radius='full'
+                    size='lg'
+                    className='bg-tint bg-opacity-80'
+                    onPress={() => {
+                      handleApplyFilters();
+                      onOpenChange();
+                    }}
+                  >
+                    Apply Filters
+                  </Button>
+                </ModalFooter>
+              </>
+            )}
+          </ModalContent>
+        </Modal>
+      )}
     </>
   );
 }
