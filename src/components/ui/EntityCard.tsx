@@ -43,7 +43,7 @@ interface EntityCardProps {
   description?: string;
   project?: string;
   status?: CIStatus;
-  gitlabUrl?: string;
+  projectWebUrl?: string;
   timeInfo?: TimeInfo;
   packageInfo?: PackageInfo;
   jobInfo?: JobInfo;
@@ -55,7 +55,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
   description,
   project,
   status = 'created',
-  gitlabUrl,
+  projectWebUrl,
   timeInfo,
   packageInfo,
   jobInfo,
@@ -63,6 +63,17 @@ const EntityCard: React.FC<EntityCardProps> = ({
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const icon = null;
+
+  // Build final deep link
+  const jobUrl =
+    projectWebUrl && jobInfo?.id
+      ? `${projectWebUrl}/-/jobs/${jobInfo.id}`
+      : null;
+  const pipelineUrl =
+    projectWebUrl && pipelineInfo?.id
+      ? `${projectWebUrl}/-/pipelines/${pipelineInfo.id}`
+      : null;
+  const entityUrl = jobUrl ?? pipelineUrl ?? projectWebUrl ?? null;
 
   return (
     <div
@@ -97,7 +108,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
           <div className='flex items-center gap-2 mt-3'>
             <LuPackage2 className='text-zinc-400' />
             <Link
-              href={gitlabUrl ? gitlabUrl.split('/-/')[0] : '#'}
+              href={projectWebUrl}
               target='_blank'
               className={`text-sm font-medium text-zinc-500 first-letter:uppercase ${
                 isHovered ? 'underline' : ''
@@ -239,13 +250,13 @@ const EntityCard: React.FC<EntityCardProps> = ({
         <div className='px-5 py-4 mt-10 items-center'>
           <div className='flex flex-row gap-2 items-center'>
             {/* Action buttons */}
-            {gitlabUrl && (
+            {entityUrl && (
               <>
                 <Button
                   isIconOnly
                   as={Link}
                   radius='full'
-                  href={gitlabUrl}
+                  href={entityUrl}
                   target='_blank'
                   className='bg-white bg-opacity-40'
                 >

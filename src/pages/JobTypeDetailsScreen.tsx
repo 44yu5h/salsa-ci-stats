@@ -28,7 +28,9 @@ export default function JobTypeDetailsScreen() {
   const [jobType, setJobType] = useState<JobType | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
-  const [packageNames, setPackageNames] = useState<Record<number, string>>({});
+  const [packageMap, setPackageMap] = useState<
+    Record<number, { name: string; url: string }>
+  >({});
   const [totalJobs, setTotalJobs] = useState(0);
 
   // Chart related states
@@ -106,6 +108,7 @@ export default function JobTypeDetailsScreen() {
                 .then((response) => ({
                   projectId,
                   name: response.data.name_with_namespace,
+                  url: response.data.web_url,
                 }))
                 .catch((error) => {
                   console.error(
@@ -113,19 +116,20 @@ export default function JobTypeDetailsScreen() {
                     error
                   );
 
-                  return { projectId, name: `Project ${projectId}` };
+                  return {
+                    projectId,
+                    name: `Project ${projectId}`,
+                    url: '#',
+                  };
                 })
             );
 
             const packageResults = await Promise.all(packagePromises);
-
-            const packageMap: Record<number, string> = {};
-
+            const map: Record<number, { name: string; url: string }> = {};
             packageResults.forEach((result) => {
-              packageMap[result.projectId] = result.name;
+              map[result.projectId] = { name: result.name, url: result.url };
             });
-
-            setPackageNames(packageMap);
+            setPackageMap(map);
           } catch (error) {
             console.error('Error fetching packages:', error);
           }
@@ -243,9 +247,9 @@ export default function JobTypeDetailsScreen() {
           renderEntity={(job) => (
             <EntityCard
               title={`#${job.job_id}`}
-              gitlabUrl={job.web_url || '#'}
+              project={packageMap[job.project_id]?.name}
+              projectWebUrl={packageMap[job.project_id]?.url}
               status={mapCIStatus(job.status)}
-              project={packageNames[job.project_id]}
               jobInfo={{
                 id: job.job_id,
                 pipeline_id: job.pipeline_id,

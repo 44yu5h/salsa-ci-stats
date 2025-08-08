@@ -22,7 +22,9 @@ import {
 export default function PipelinesScreen() {
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
   const [loading, setLoading] = useState(true);
-  const [packageNames, setPackageNames] = useState<Record<number, string>>({});
+  const [packageMap, setPackageMap] = useState<
+    Record<number, { name: string; url: string }>
+  >({});
   const [totalPipelines, setTotalPipelines] = useState(0);
 
   // Chart related states
@@ -79,6 +81,7 @@ export default function PipelinesScreen() {
               .then((response) => ({
                 projectId,
                 name: response.data.name_with_namespace,
+                url: response.data.web_url,
               }))
               .catch((error) => {
                 console.error(
@@ -86,18 +89,16 @@ export default function PipelinesScreen() {
                   error
                 );
 
-                return { projectId, name: `Project ${projectId}` };
+                return { projectId, name: `Project ${projectId}`, url: '#' };
               })
           );
 
           const packageResults = await Promise.all(packagePromises);
-          const packageMap: Record<number, string> = {};
-
+          const map: Record<number, { name: string; url: string }> = {};
           packageResults.forEach((result) => {
-            packageMap[result.projectId] = result.name;
+            map[result.projectId] = { name: result.name, url: result.url };
           });
-
-          setPackageNames(packageMap);
+          setPackageMap(map);
         } catch (error) {
           console.error('Error fetching packages:', error);
         }
@@ -165,8 +166,11 @@ export default function PipelinesScreen() {
           renderEntity={(pipeline) => (
             <EntityCard
               title={`#${pipeline.pipeline_id}`}
-              project={`${packageNames[pipeline.project_id] || `Project ${pipeline.project_id}`}`}
-              gitlabUrl={pipeline.web_url || '#'}
+              project={`${
+                packageMap[pipeline.project_id]?.name ||
+                `Project ${pipeline.project_id}`
+              }`}
+              projectWebUrl={packageMap[pipeline.project_id]?.url || '#'}
               status={mapCIStatus(pipeline.status)}
               timeInfo={{
                 duration: pipeline.duration,

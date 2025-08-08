@@ -38,7 +38,7 @@ export default function ProjectsScreen() {
     <EntityCard
       title={packageData.name}
       project={packageData.name_with_namespace}
-      gitlabUrl={packageData.web_url}
+      projectWebUrl={packageData.web_url}
       timeInfo={{
         created_at: packageData.created_at,
         updated_at: packageData.updated_at,
