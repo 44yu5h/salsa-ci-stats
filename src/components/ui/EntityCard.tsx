@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button, Chip, Divider, Link } from '@heroui/react';
 import { LuPackage2 } from 'react-icons/lu';
 import { CgTag } from 'react-icons/cg';
-import { IoDocumentTextOutline, IoMail } from 'react-icons/io5';
+import { IoMail } from 'react-icons/io5';
 
 import GitlabChips from '@/components/ui/GitlabChips';
 import { GitlabIcon } from '@/components/icons';
@@ -327,12 +327,14 @@ const EntityCard: React.FC<EntityCardProps> = ({
           </div>
           {/* Description */}
           {packageInfo?.description && (
-            <div className='flex flex-col'>
-              <div className='flex items-center gap-1'>
-                <IoDocumentTextOutline className='text-gray-500' />
-                <span className='text-gray-500 text-xs'>Description</span>
-              </div>
-              <p className='text-sm line-clamp-2 text-gray-700 mt-1'>
+            <div className='flex flex-col mt-1'>
+              <span className='text-gray-900 text-xs font-semibold'>
+                Description
+              </span>
+              <p
+                className='text-sm line-clamp-1'
+                title={packageInfo.description}
+              >
                 {packageInfo.description || 'No description available'}
               </p>
             </div>
