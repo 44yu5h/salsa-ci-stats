@@ -47,6 +47,8 @@ export default function ProjectsScreen() {
       packageInfo={{
         name: packageData.name,
         isActive: packageData.status === 'active',
+        version: packageData.version,
+        maintainer: packageData.maintainer,
         description: packageData.description,
       }}
     />

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button, Chip, Divider, Link } from '@heroui/react';
 import { LuPackage2 } from 'react-icons/lu';
+import { CgTag } from 'react-icons/cg';
 import { IoDocumentTextOutline } from 'react-icons/io5';
 
 import GitlabChips from '@/components/ui/GitlabChips';
@@ -85,14 +86,27 @@ const EntityCard: React.FC<EntityCardProps> = ({
       {/* ====================== Main Card ====================== */}
       <div className='rounded-[24px] z-10 relative p-4 bg-white h-full'>
         {/* Header with Icon and Title */}
-        <div className='flex items-center'>
+        <div className='flex items-center gap-2'>
           {icon && <div className='mr-3'>{icon}</div>}
           <Chip
             variant='flat'
-            className='min-w-0 overflow-clip text-md font-bold bg-zinc-100'
+            className='min-w-0 overflow-clip text-md font-bold bg-zinc-100 flex-1'
           >
             {title}
           </Chip>
+
+          {/* Version chip for packages */}
+          {packageInfo?.version && (
+            <Chip
+              variant='flat'
+              size='sm'
+              color='default'
+              startContent={<CgTag size={12} />}
+              className='text-s pl-2 gap-1'
+            >
+              {packageInfo.version}
+            </Chip>
+          )}
         </div>
 
         {!packageInfo && (
@@ -292,6 +306,23 @@ const EntityCard: React.FC<EntityCardProps> = ({
               </div>
             )}
           </div>
+          {/* Maintainer info for packages */}
+          {packageInfo?.maintainer && (
+            <>
+              <Divider className='my-1' />
+              <div className='flex flex-col'>
+                <span className='text-gray-900 text-xs font-semibold'>
+                  Maintainer
+                </span>
+                <span
+                  className='text-xs font-medium max-w-full truncate'
+                  title={packageInfo.maintainer}
+                >
+                  {packageInfo.maintainer}
+                </span>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
