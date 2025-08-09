@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button, Chip, Divider, Link } from '@heroui/react';
 import { LuPackage2 } from 'react-icons/lu';
 import { CgTag } from 'react-icons/cg';
-import { IoDocumentTextOutline } from 'react-icons/io5';
+import { IoDocumentTextOutline, IoMail } from 'react-icons/io5';
 
 import GitlabChips from '@/components/ui/GitlabChips';
 import { GitlabIcon } from '@/components/icons';
@@ -192,17 +192,36 @@ const EntityCard: React.FC<EntityCardProps> = ({
                 </div>
               )}
             </div>
-
-            {/* Description */}
-            {packageInfo.description && (
+            {/* Maintainer info for packages */}
+            {packageInfo?.maintainer && (
               <div className='flex flex-col'>
+                <span className='text-gray-500 text-xs'>Maintainer</span>
                 <div className='flex items-center gap-1'>
-                  <IoDocumentTextOutline className='text-gray-500' />
-                  <span className='text-gray-500 text-xs'>Description</span>
+                  <span
+                    className='font-medium max-w-full truncate'
+                    title={packageInfo.maintainer}
+                  >
+                    {packageInfo.maintainer.split(' <')[0]}
+                  </span>
+                  {/* Email button if maintainer has an email */}
+                  {packageInfo.maintainer.includes('@') && isHovered && (
+                    <Button
+                      isIconOnly
+                      size='sm'
+                      variant='light'
+                      className='min-w-4 w-4 h-4 p-0'
+                      title={packageInfo.maintainer?.match(/<(.+)>/)?.[1]}
+                      onPress={() => {
+                        window.open(
+                          `mailto:${packageInfo.maintainer?.match(/<(.+)>/)?.[1]}`,
+                          '_blank'
+                        );
+                      }}
+                    >
+                      <IoMail size={12} className='text-gray-400' />
+                    </Button>
+                  )}
                 </div>
-                <p className='text-sm line-clamp-2 text-gray-700 mt-1'>
-                  {packageInfo.description || 'No description available'}
-                </p>
               </div>
             )}
           </div>
@@ -306,22 +325,17 @@ const EntityCard: React.FC<EntityCardProps> = ({
               </div>
             )}
           </div>
-          {/* Maintainer info for packages */}
-          {packageInfo?.maintainer && (
-            <>
-              <Divider className='my-1' />
-              <div className='flex flex-col'>
-                <span className='text-gray-900 text-xs font-semibold'>
-                  Maintainer
-                </span>
-                <span
-                  className='text-xs font-medium max-w-full truncate'
-                  title={packageInfo.maintainer}
-                >
-                  {packageInfo.maintainer}
-                </span>
+          {/* Description */}
+          {packageInfo?.description && (
+            <div className='flex flex-col'>
+              <div className='flex items-center gap-1'>
+                <IoDocumentTextOutline className='text-gray-500' />
+                <span className='text-gray-500 text-xs'>Description</span>
               </div>
-            </>
+              <p className='text-sm line-clamp-2 text-gray-700 mt-1'>
+                {packageInfo.description || 'No description available'}
+              </p>
+            </div>
           )}
         </div>
       </div>
