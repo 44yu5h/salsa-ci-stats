@@ -16,7 +16,7 @@ const NavigationBar = () => {
   const navigationItems = [
     { href: '/', label: 'Home' },
     { href: '/pipelines', label: 'Pipelines' },
-    { href: '/jobs', label: 'Jobs' },
+    { href: '/job-types', label: 'Job Types' },
     { href: '/projects', label: 'Projects' },
   ];
 

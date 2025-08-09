@@ -5,6 +5,7 @@ import MaintenanceScreen from '@/components/MaintenanceScreen';
 import DesktopOnlyView from '@/components/DesktopOnlyView';
 import HomeScreen from '@/pages/HomeScreen';
 import JobTypeDetailsScreen from '@/pages/JobTypeDetailsScreen';
+import JobTypesScreen from '@/pages/JobTypesScreen';
 import PipelinesScreen from '@/pages/PipelinesScreen';
 import ProjectsScreen from '@/pages/ProjectsScreen';
 
@@ -19,9 +20,8 @@ function App() {
     <Routes>
       <Route path='/' element={<HomeScreen />} />
       <Route path='/dashboard' element={<IndexPage />} />
-      <Route path='/jobs' element={<div>Jobs Page</div>} />
       <Route path='/job-types'>
-        <Route index element={<div>Job Types Page</div>} />
+        <Route index element={<JobTypesScreen />} />
         <Route path=':jobTypeName' element={<JobTypeDetailsScreen />} />
       </Route>
       <Route path='/projects' element={<ProjectsScreen />} />
