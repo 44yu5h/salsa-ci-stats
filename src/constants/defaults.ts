@@ -38,7 +38,7 @@ export const DEFAULT_SORT_OPTIONS: Option[] = [
 ];
 
 export const PROJECT_SORT_OPTIONS: Option[] = [
-  { key: 'name', label: 'Name' },
+  { key: 'LOWER(name)', label: 'Name' },
   { key: 'created_at', label: 'Created' },
   { key: 'updated_at', label: 'Updated' },
   { key: 'last_activity_at', label: 'Last Activity' },
