@@ -164,29 +164,35 @@ export default function JobTypesScreen() {
                       </div>
 
                       {/* Card Body */}
-                      <div className='mt-auto pt-4 flex justify-between'>
+                      <div className='pt-4 px-1 flex justify-between'>
                         {jobType.stage && (
                           <div className='text-sm flex-col flex'>
                             <span className='text-gray-400 text-xs'>Stage</span>
                             {jobType.stage}
                           </div>
                         )}
-                        <SuccessRateSparkline
-                          jobTypeId={jobType.id}
-                          dangerThreshold={85}
-                          width={110}
-                          height={30}
-                        />
+                        {jobType.origin === 'salsaci' && (
+                          <SuccessRateSparkline
+                            jobTypeId={jobType.id}
+                            dangerThreshold={85}
+                            width={110}
+                            height={35}
+                          />
+                        )}
                       </div>
 
-                      <Divider className='my-4' />
+                      {jobType.origin === 'salsaci' && (
+                        <>
+                          <Divider className='my-4' />
 
-                      <div
-                        className='text-sm text-default-500 flex-grow line-clamp-2'
-                        title={jobType.description ?? undefined}
-                      >
-                        {jobType.description || 'No description provided'}
-                      </div>
+                          <div
+                            className='text-sm text-default-500 flex-grow line-clamp-2'
+                            title={jobType.description ?? undefined}
+                          >
+                            {jobType.description || 'No description provided'}
+                          </div>
+                        </>
+                      )}
                     </div>
                   </CardBody>
                 </Card>
