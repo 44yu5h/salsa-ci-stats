@@ -3,6 +3,7 @@ import type { ChartDataSeries } from '@/components/ui/LineChart';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Spinner, Chip, Button } from '@heroui/react';
+import { ImFlickr2 } from 'react-icons/im';
 
 import NavigationBar from '@/components/NavigationBar';
 import EntityCard from '@/components/ui/EntityCard';
@@ -21,6 +22,7 @@ import {
   fetchJobTypeStats,
   formatDateByDuration,
 } from '@/services/statsService';
+import CustomCard from '@/components/ui/CustomCard';
 
 export default function JobTypeDetailsScreen() {
   const { jobTypeName } = useParams<{ jobTypeName: string }>();
@@ -186,15 +188,16 @@ export default function JobTypeDetailsScreen() {
     <div className='min-h-screen bg-periwinkle-light'>
       <NavigationBar />
 
-      <div className='container mx-auto px-6 pt-20 pb-16'>
+      <div className='container mx-auto px-6 pt-20'>
         {/* Header */}
         {/* Add breadcrumbs later */}
-        <div className='flex items-center p-6 px-8'>
+
+        <div className='flex items-center px-8 gap-5'>
+          <h1 className='text-4xl font-bold'>{jobType.name}</h1>
           <div>
-            <h1 className='text-4xl font-bold'>{jobType.name}</h1>
             <div className='flex items-center gap-2 mt-1'>
               <Chip
-                className={` text-medium text-default-900 ${
+                className={`text-medium ${
                   jobType.origin === 'salsaci'
                     ? 'bg-tint-light'
                     : 'bg-slate-200'
@@ -204,7 +207,16 @@ export default function JobTypeDetailsScreen() {
               >
                 {jobType.origin === 'salsaci' ? 'Salsa CI' : 'External'}
               </Chip>
-              {jobType.stage && <span>Stage: {jobType.stage}</span>}
+              {jobType.stage && (
+                <Chip
+                  size='sm'
+                  variant='flat'
+                  className='text-medium bg-slate-100 gap-1 px-2'
+                  startContent={<ImFlickr2 />}
+                >
+                  {jobType.stage}
+                </Chip>
+              )}
               {jobType.is_critical === true && (
                 <Chip color='danger' size='sm' variant='flat'>
                   Critical
@@ -214,13 +226,10 @@ export default function JobTypeDetailsScreen() {
           </div>
         </div>
 
-        {/* Description */}
-        {jobType.description && (
-          <div className='mb-8'>
-            <h2 className='text-xl font-semibold mb-2'>Description</h2>
-            <p className='text-default-600'>{jobType.description}</p>
-          </div>
-        )}
+        <CustomCard
+          isBodyCardTransparent={true}
+          description={jobType.description ?? undefined}
+        />
 
         {/* Stats Graph */}
         <LineChart
