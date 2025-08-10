@@ -79,7 +79,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
   return (
     <div
       className='relative w-full max-w-md transition-all ease-linear shadow-sm
-        rounded-[24px] hover:shadow-none hover:z-20 duration-100'
+        rounded-[24px] hover:shadow-none hover:z-40 duration-100'
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
