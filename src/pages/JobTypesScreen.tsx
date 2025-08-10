@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FiClock, FiCheckCircle, FiPlay } from 'react-icons/fi';
+import { TbCalendarClock } from 'react-icons/tb';
 import {
   Card,
   CardBody,
@@ -16,6 +18,7 @@ import NavigationBar from '@/components/NavigationBar';
 import CustomCard from '@/components/ui/CustomCard';
 import SuccessRateSparkline from '@/components/Sparklines';
 import { jobTypesAPI, type JobType } from '@/services/api';
+import { formatDuration } from '@/utils/formatters';
 
 export default function JobTypesScreen() {
   const navigate = useNavigate();
@@ -31,7 +34,28 @@ export default function JobTypesScreen() {
       try {
         setLoading(true);
         const response = await jobTypesAPI.getAll();
-        setJobTypes(response.data);
+        const allJobTypes = response.data;
+
+        // Apply origin filter to decide which stats to fetch
+        const filteredForStats =
+          originFilter === 'all'
+            ? allJobTypes
+            : allJobTypes.filter((jt) => jt.origin === originFilter);
+
+        setJobTypes(allJobTypes);
+
+        // Fetch stats for filtered job types
+        if (filteredForStats.length > 0) {
+          const ids = filteredForStats.map((jt) => jt.id);
+          const statsRes = await jobTypesAPI.getSummaryStats(ids);
+          const statsMap = statsRes.data || {};
+
+          setJobTypes((prev) =>
+            prev.map((jt) =>
+              statsMap[jt.id] ? { ...jt, stats: statsMap[jt.id] } : jt
+            )
+          );
+        }
       } catch (error) {
         console.error('Failed to fetch job types:', error);
       } finally {
@@ -40,7 +64,7 @@ export default function JobTypesScreen() {
     };
 
     fetchJobTypes();
-  }, []);
+  }, [originFilter]);
 
   const filteredJobTypes = useMemo(() => {
     let filtered = [...jobTypes];
@@ -164,7 +188,7 @@ export default function JobTypesScreen() {
                       </div>
 
                       {/* Card Body */}
-                      <div className='pt-4 px-1 flex justify-between'>
+                      <div className='p-2 flex justify-between'>
                         {jobType.stage && (
                           <div className='text-sm flex-col flex'>
                             <span className='text-gray-400 text-xs'>Stage</span>
@@ -176,23 +200,55 @@ export default function JobTypesScreen() {
                             jobTypeId={jobType.id}
                             dangerThreshold={85}
                             width={110}
-                            height={35}
+                            height={40}
                           />
                         )}
                       </div>
 
-                      {jobType.origin === 'salsaci' && (
-                        <>
-                          <Divider className='my-4' />
+                      {/* Stats of the job type */}
+                      <div className='grid grid-cols-2 gap-2 text-sm my-3 py-2 px-4 bg-zinc-100 opacity-80 rounded-lg'>
+                        {jobType.stats ? (
+                          <>
+                            <div className='flex items-center gap-2'>
+                              <FiPlay />
+                              <span>{jobType.stats.monthly_runs} runs</span>
+                            </div>
 
-                          <div
-                            className='text-sm text-default-500 flex-grow line-clamp-2'
-                            title={jobType.description ?? undefined}
-                          >
-                            {jobType.description || 'No description provided'}
+                            <div className='flex items-center gap-2'>
+                              <FiClock />
+                              <span>
+                                {formatDuration(
+                                  jobType.stats.monthly_avg_duration
+                                )}
+                              </span>
+                            </div>
+
+                            <div className='flex items-center gap-2'>
+                              <FiCheckCircle />
+                              <span>{jobType.stats.success_rate}% success</span>
+                            </div>
+
+                            <div className='flex items-center gap-2'>
+                              <TbCalendarClock />
+                              <span>
+                                {jobType.stats.monthly_ci_minutes} mins
+                              </span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className='col-span-2 text-center text-zinc-500'>
+                            <span>No statistics available</span>
                           </div>
-                        </>
-                      )}
+                        )}
+                      </div>
+
+                      {/* Description */}
+                      <div
+                        className='text-sm text-default-500 flex-grow line-clamp-2'
+                        title={jobType.description ?? undefined}
+                      >
+                        {jobType.description || 'No description provided'}
+                      </div>
                     </div>
                   </CardBody>
                 </Card>

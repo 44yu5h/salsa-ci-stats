@@ -62,6 +62,14 @@ export interface JobType {
   stage: string | null;
   description: string | null;
   is_critical: boolean;
+  stats?: JobTypeSummaryStats;
+}
+
+export interface JobTypeSummaryStats {
+  monthly_runs: number;
+  monthly_ci_minutes: number;
+  monthly_avg_duration: number;
+  success_rate: number;
 }
 
 export interface DashboardStats {
@@ -160,6 +168,10 @@ export const jobTypesAPI = {
   getByOrigin: (origin: string) =>
     api.get<JobType[]>(`/job-types/origin/${origin}`),
   getByName: (name: string) => api.get<JobType>(`/job-types/${name}`),
+  getSummaryStats: (ids: number[]) =>
+    api.get<Record<number, JobTypeSummaryStats>>(`/job-types/summary-stats`, {
+      params: { jobTypeIds: ids.join(',') },
+    }),
 };
 
 export const statsAPI = {
