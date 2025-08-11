@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Chip, Divider, Link } from '@heroui/react';
+import { Button, Chip, Divider, Link, Tooltip } from '@heroui/react';
 import { LuPackage2 } from 'react-icons/lu';
 import { CgTag } from 'react-icons/cg';
 import { IoMail } from 'react-icons/io5';
@@ -331,12 +331,18 @@ const EntityCard: React.FC<EntityCardProps> = ({
               <span className='text-gray-900 text-xs font-semibold'>
                 Description
               </span>
-              <p
-                className='text-sm line-clamp-1'
-                title={packageInfo.description}
+              <Tooltip
+                delay={500}
+                closeDelay={0}
+                showArrow={true}
+                placement='right'
+                content={packageInfo.description}
+                className='max-w-xs whitespace-pre-wrap break-words'
               >
-                {packageInfo.description || 'No description available'}
-              </p>
+                <p className='text-sm line-clamp-1'>
+                  {packageInfo.description || 'No description available'}
+                </p>
+              </Tooltip>
             </div>
           )}
         </div>
