@@ -11,6 +11,7 @@ import {
   Input,
   Select,
   SelectItem,
+  Tooltip,
 } from '@heroui/react';
 
 import { SearchIcon } from '@/components/icons';
@@ -211,32 +212,42 @@ export default function JobTypesScreen() {
                           <>
                             <div className='flex items-center gap-2'>
                               <FiPlay />
-                              <span>{jobType.stats.monthly_runs} runs</span>
+                              <Tooltip content='Total runs (last 30 days)'>
+                                <span>{jobType.stats.monthly_runs} runs</span>
+                              </Tooltip>
                             </div>
 
                             <div className='flex items-center gap-2'>
                               <FiClock />
-                              <span>
-                                {formatDuration(
-                                  jobType.stats.monthly_avg_duration
-                                )}
-                              </span>
+                              <Tooltip content='Average duration (last 30 days)'>
+                                <span>
+                                  {formatDuration(
+                                    jobType.stats.monthly_avg_duration
+                                  )}
+                                </span>
+                              </Tooltip>
                             </div>
 
                             <div className='flex items-center gap-2'>
                               <FiCheckCircle />
-                              <span>{jobType.stats.success_rate}% success</span>
+                              <Tooltip content='Success rate (last 30 days)'>
+                                <span>
+                                  {jobType.stats.success_rate}% success
+                                </span>
+                              </Tooltip>
                             </div>
 
                             <div className='flex items-center gap-2'>
                               <TbCalendarClock />
-                              <span>
-                                {jobType.stats.monthly_ci_minutes} mins
-                              </span>
+                              <Tooltip content='CI minutes consumed (last 30 days)'>
+                                <span>
+                                  {jobType.stats.monthly_ci_minutes} mins
+                                </span>
+                              </Tooltip>
                             </div>
                           </>
                         ) : (
-                          <div className='col-span-2 text-center text-zinc-500'>
+                          <div className='col-span-2 text-center text-gray-500'>
                             <span>No statistics available</span>
                           </div>
                         )}
