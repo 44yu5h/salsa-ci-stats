@@ -49,11 +49,11 @@ interface EntityCardProps {
   packageInfo?: PackageInfo;
   jobInfo?: JobInfo;
   pipelineInfo?: PipelineInfo;
+  additionalCardBody?: React.ReactNode;
 }
 
 const EntityCard: React.FC<EntityCardProps> = ({
   title = 'Dummy Title',
-  description,
   project,
   status = 'created',
   projectWebUrl,
@@ -61,6 +61,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
   packageInfo,
   jobInfo,
   pipelineInfo,
+  additionalCardBody,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const icon = null;
@@ -272,6 +273,9 @@ const EntityCard: React.FC<EntityCardProps> = ({
             </div>
           </div>
         )}
+
+        {/* Additional Card Body */}
+        {additionalCardBody && <div className='mt-3'>{additionalCardBody}</div>}
       </div>
 
       {/* ====================== Slide-in Actions Panel ====================== */}

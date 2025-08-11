@@ -63,6 +63,7 @@ export interface EntityGridProps<T> {
   emptyMessage?: string;
   title?: string;
   description?: string;
+  headerContent?: React.ReactNode;
 }
 
 export default function EntityGrid<T>({
@@ -82,6 +83,7 @@ export default function EntityGrid<T>({
   showDateFilter = true,
   entityType = 'job',
   emptyMessage = 'No items found with the current filters',
+  headerContent,
 }: EntityGridProps<T>) {
   const maxFilterDuration =
     entityType === 'pipeline'
@@ -243,6 +245,9 @@ export default function EntityGrid<T>({
         isBodyCardTransparent={true}
         headerContent={
           <div className='flex flex-wrap gap-2 items-center'>
+            {/* Additional header content */}
+            {headerContent}
+
             {/* Sort dropdown */}
             <Dropdown>
               <DropdownTrigger>
