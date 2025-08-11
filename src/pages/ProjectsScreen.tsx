@@ -4,11 +4,18 @@ import { Spinner } from '@heroui/react';
 import EntityGrid from '@/components/ui/EntityGrid';
 import EntityCard from '@/components/ui/EntityCard';
 import NavigationBar from '@/components/NavigationBar';
-import { Package, packagesAPI, type JobFilterParams } from '@/services/api';
+import {
+  Package,
+  packagesAPI,
+  statsAPI,
+  type JobFilterParams,
+  type SummaryStats,
+} from '@/services/api';
 import {
   PROJECT_SORT_OPTIONS,
   PROJECT_STATUS_OPTIONS,
 } from '@/constants/defaults';
+import StatsSummaryGrid from '@/components/microComponents/StatsSummaryGrid';
 
 export default function ProjectsScreen() {
   const [packages, setPackages] = useState<Package[]>([]);
@@ -21,12 +28,29 @@ export default function ProjectsScreen() {
       if (!params.limit) params.limit = 24;
 
       const response = await packagesAPI.getAll(params);
-      setPackages(response.data.packages);
+      const fetchedPackages = response.data.packages;
+      setPackages(fetchedPackages); // initial list
       setTotalItems(response.data.total);
+      setLoading(false); // load stats after initial load
+
+      // Fetch and merge stats
+      if (fetchedPackages.length > 0) {
+        const uniqueIds = Array.from(
+          new Set(fetchedPackages.map((p) => p.project_id))
+        );
+        const res = await statsAPI.getProjectStats(uniqueIds);
+        const statsMap = (res.data || {}) as Record<number, SummaryStats>;
+
+        setPackages((prev) =>
+          prev.map((pkg) =>
+            statsMap[pkg.project_id]
+              ? { ...pkg, stats: statsMap[pkg.project_id] }
+              : pkg
+          )
+        );
+      }
     } catch (error) {
       console.error('Error fetching packages:', error);
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -51,6 +75,7 @@ export default function ProjectsScreen() {
         maintainer: packageData.maintainer,
         description: packageData.description,
       }}
+      additionalCardBody={<StatsSummaryGrid stats={packageData.stats} />}
     />
   );
 

@@ -53,6 +53,7 @@ export interface Package {
   ci_config_path: string;
   created_at: string;
   updated_at: string;
+  stats?: SummaryStats;
 }
 
 export interface JobType {
@@ -62,10 +63,10 @@ export interface JobType {
   stage: string | null;
   description: string | null;
   is_critical: boolean;
-  stats?: JobTypeSummaryStats;
+  stats?: SummaryStats;
 }
 
-export interface JobTypeSummaryStats {
+export interface SummaryStats {
   monthly_runs: number;
   monthly_ci_minutes: number;
   monthly_avg_duration: number;
@@ -169,7 +170,7 @@ export const jobTypesAPI = {
     api.get<JobType[]>(`/job-types/origin/${origin}`),
   getByName: (name: string) => api.get<JobType>(`/job-types/${name}`),
   getSummaryStats: (ids: number[]) =>
-    api.get<Record<number, JobTypeSummaryStats>>(`/job-types/summary-stats`, {
+    api.get<Record<number, SummaryStats>>(`/job-types/summary-stats`, {
       params: { jobTypeIds: ids.join(',') },
     }),
 };
@@ -182,6 +183,10 @@ export const statsAPI = {
     api.get<PipelineStats[]>(
       `/stats/job-types/${jobTypeId}?duration=${duration}`
     ),
+  getProjectStats: (projectIds: number[]) =>
+    api.get<Record<string, SummaryStats>>('/stats/projects', {
+      params: { projectIds: projectIds.join(',') },
+    }),
 };
 
 export const mergeRequestsAPI = {

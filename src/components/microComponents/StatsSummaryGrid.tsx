@@ -1,6 +1,5 @@
-import type { JobTypeSummaryStats } from '@/services/api';
+import type { SummaryStats } from '@/services/api';
 
-import React from 'react';
 import { Tooltip } from '@heroui/react';
 import { FiPlay, FiClock, FiCheckCircle } from 'react-icons/fi';
 import { TbCalendarClock } from 'react-icons/tb';
@@ -8,7 +7,7 @@ import { TbCalendarClock } from 'react-icons/tb';
 import { formatDuration } from '@/utils/formatters';
 
 interface Props {
-  stats?: JobTypeSummaryStats | null;
+  stats?: SummaryStats | null;
   statsLoading?: boolean;
 }
 
@@ -26,7 +25,7 @@ export default function StatsSummaryGrid({
         <>
           <div className='flex items-center gap-2'>
             <FiPlay />
-            <Tooltip content='Pipeline runs (last 30 days)'>
+            <Tooltip content='Total runs (last 30 days)'>
               <span>{stats.monthly_runs} runs</span>
             </Tooltip>
           </div>
