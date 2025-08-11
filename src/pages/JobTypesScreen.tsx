@@ -17,6 +17,7 @@ import CustomCard from '@/components/ui/CustomCard';
 import SuccessRateSparkline from '@/components/Sparklines';
 import StatsSummaryGrid from '@/components/microComponents/StatsSummaryGrid';
 import { jobTypesAPI, type JobType } from '@/services/api';
+import JobTypesTreemap from '@/components/charts/JobTypesTreemap';
 
 export default function JobTypesScreen() {
   const navigate = useNavigate();
@@ -36,9 +37,9 @@ export default function JobTypesScreen() {
 
         // Apply origin filter to decide which stats to fetch
         const filteredForStats =
-          originFilter === 'all'
+          originFilter === 'all' || originFilter === 'external'
             ? allJobTypes
-            : allJobTypes.filter((jt) => jt.origin === originFilter);
+            : allJobTypes.filter((jt) => jt.origin === 'salsaci');
 
         setJobTypes(allJobTypes);
 
@@ -103,6 +104,9 @@ export default function JobTypesScreen() {
           </p>
         </div>
 
+        {/* Treemap component */}
+        <JobTypesTreemap jobTypes={jobTypes} loading={loading} />
+
         <CustomCard
           isBodyCardTransparent={true}
           title={
@@ -156,7 +160,7 @@ export default function JobTypesScreen() {
                 <Card
                   key={jobType.id}
                   isPressable
-                  className='rounded-[24px] '
+                  className='rounded-[24px]'
                   onPress={() => handleJobTypeClick(jobType.name)}
                 >
                   <CardBody className='p-4'>
