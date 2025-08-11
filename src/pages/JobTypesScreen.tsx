@@ -1,7 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiClock, FiCheckCircle, FiPlay } from 'react-icons/fi';
-import { TbCalendarClock } from 'react-icons/tb';
 import {
   Card,
   CardBody,
@@ -11,15 +9,14 @@ import {
   Input,
   Select,
   SelectItem,
-  Tooltip,
 } from '@heroui/react';
 
 import { SearchIcon } from '@/components/icons';
 import NavigationBar from '@/components/NavigationBar';
 import CustomCard from '@/components/ui/CustomCard';
 import SuccessRateSparkline from '@/components/Sparklines';
+import StatsSummaryGrid from '@/components/microComponents/StatsSummaryGrid';
 import { jobTypesAPI, type JobType } from '@/services/api';
-import { formatDuration } from '@/utils/formatters';
 
 export default function JobTypesScreen() {
   const navigate = useNavigate();
@@ -131,7 +128,6 @@ export default function JobTypesScreen() {
               <div>
                 <Select
                   label='Origin'
-                  selectedKeys={[originFilter]}
                   size='sm'
                   radius='full'
                   className='w-40'
@@ -207,51 +203,7 @@ export default function JobTypesScreen() {
                       </div>
 
                       {/* Stats of the job type */}
-                      <div className='grid grid-cols-2 gap-2 text-sm my-3 py-2 px-4 bg-zinc-100 opacity-80 rounded-lg'>
-                        {jobType.stats ? (
-                          <>
-                            <div className='flex items-center gap-2'>
-                              <FiPlay />
-                              <Tooltip content='Total runs (last 30 days)'>
-                                <span>{jobType.stats.monthly_runs} runs</span>
-                              </Tooltip>
-                            </div>
-
-                            <div className='flex items-center gap-2'>
-                              <FiClock />
-                              <Tooltip content='Average duration (last 30 days)'>
-                                <span>
-                                  {formatDuration(
-                                    jobType.stats.monthly_avg_duration
-                                  )}
-                                </span>
-                              </Tooltip>
-                            </div>
-
-                            <div className='flex items-center gap-2'>
-                              <FiCheckCircle />
-                              <Tooltip content='Success rate (last 30 days)'>
-                                <span>
-                                  {jobType.stats.success_rate}% success
-                                </span>
-                              </Tooltip>
-                            </div>
-
-                            <div className='flex items-center gap-2'>
-                              <TbCalendarClock />
-                              <Tooltip content='CI minutes consumed (last 30 days)'>
-                                <span>
-                                  {jobType.stats.monthly_ci_minutes} mins
-                                </span>
-                              </Tooltip>
-                            </div>
-                          </>
-                        ) : (
-                          <div className='col-span-2 text-center text-gray-500'>
-                            <span>No statistics available</span>
-                          </div>
-                        )}
-                      </div>
+                      <StatsSummaryGrid stats={jobType.stats} />
 
                       {/* Description */}
                       <div
