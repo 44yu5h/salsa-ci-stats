@@ -1,5 +1,4 @@
-import type { ApexOptions } from 'apexcharts';
-
+import ApexCharts, { type ApexOptions } from 'apexcharts';
 import { useState, useEffect, useMemo } from 'react';
 import ReactApexChart from 'react-apexcharts';
 
@@ -83,7 +82,7 @@ export default function SuccessRateSparkline({
         marker: { show: false },
       },
       yaxis: {
-        min: 0,
+        min: dangerThreshold,
         max: 100,
       },
       colors: [chartColor],
@@ -128,7 +127,10 @@ export default function SuccessRateSparkline({
   if (loading) {
     return (
       <div className='flex justify-center'>
-        <div className='h-[35px] w-[180px] bg-gray-100 animate-pulse rounded' />
+        <div
+          className={`bg-gray-100 animate-pulse rounded-lg`}
+          style={{ height: height, width: width }}
+        />
       </div>
     );
   }
@@ -149,10 +151,20 @@ export default function SuccessRateSparkline({
       role='img'
       aria-label={`Success rate for ${jobTypeId}`}
     >
-      <div className='min-w-[30px] text-s flex items-center justify-center'>
+      <div
+        className='min-w-[30px] text-s flex flex-col items-center justify-center'
+        style={{ color: chartColor }}
+      >
+        <p className='text-xs text-gray-300'>today</p>
         {currentRate}%
       </div>
-      <div className='sparkline-container' style={{ width, height }}>
+      <div
+        className='sparkline-container'
+        style={{ width, height }}
+        onMouseLeave={() =>
+          ApexCharts.exec(`sparkline-${jobTypeId}`, 'hideTooltip')
+        }
+      >
         <ReactApexChart
           options={options}
           series={series}

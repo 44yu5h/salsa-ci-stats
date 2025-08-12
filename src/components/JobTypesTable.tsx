@@ -116,7 +116,7 @@ export default function JobTypesTable({
           <TableColumn>STAGE</TableColumn>
           <TableColumn>DESCRIPTION</TableColumn>
           <TableColumn>CRITICAL</TableColumn>
-          <TableColumn align='center'>SUCCESS RATE (7d)</TableColumn>
+          <TableColumn align='center'>SUCCESS RATE (30D)</TableColumn>
         </TableHeader>
         <TableBody emptyContent='No job types found'>
           {filteredItems.map((jobType) => (
