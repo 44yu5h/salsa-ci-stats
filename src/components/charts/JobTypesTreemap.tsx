@@ -46,6 +46,8 @@ export default function JobTypesTreemap({
           x: jt.name,
           y: jt.stats?.monthly_runs || 0,
           success: jt.stats?.success_rate ?? null,
+          avg_duration: jt.stats?.monthly_avg_duration || 0,
+          total_ci_minutes: jt.stats?.monthly_ci_minutes || 0,
         })),
       };
     });
@@ -73,6 +75,7 @@ export default function JobTypesTreemap({
     },
     dataLabels: {
       enabled: true,
+      offsetY: -7,
       style: { fontSize: '14px', colors: ['#000'] },
       formatter: function (text: string, opts) {
         const item = series[opts.seriesIndex].data[opts.dataPointIndex];
@@ -80,6 +83,22 @@ export default function JobTypesTreemap({
         return item.success != null
           ? [text, `${item.y} (${item.success}%)`]
           : [text, `${item.y}`];
+      },
+    },
+    tooltip: {
+      enabled: true,
+      followCursor: true,
+      custom: ({ seriesIndex, dataPointIndex }) => {
+        const item = series[seriesIndex].data[dataPointIndex];
+
+        return `<div class="p-2">
+          <strong>${item.x}</strong><br/>
+          <p style="color: #aaa;">Last 30 days stats:</p>
+          ${item.y} <i>runs</i><br/>
+          ${item.avg_duration > 0 ? `${item.avg_duration} <i>mins avg duration</i><br/>` : ''}
+          ${item.success !== null ? `${item.success}% <i>success rate</i><br/>` : ''}
+          ${item.total_ci_minutes > 0 ? `${item.total_ci_minutes} <i>total CI mins</i>` : ''}
+        </div>`;
       },
     },
     states: {
@@ -95,7 +114,7 @@ export default function JobTypesTreemap({
   return (
     <CustomCard
       title='Salsa CI Jobs Treemap'
-      description='Grouped by stage (size = monthly runs)'
+      description='Grouped by stage (size = monthly runs, label shows job name and success rate)'
     >
       {loading ? (
         <div className='flex justify-center items-center h-[340px]'>
@@ -106,7 +125,7 @@ export default function JobTypesTreemap({
           No Salsa CI job types available
         </div>
       ) : (
-        <div className='w-full h-[400px]'>
+        <div className='w-full h-[400px] mb-2'>
           <ReactApexChart
             options={options}
             series={series as any}
