@@ -1,5 +1,7 @@
+import type { ApexOptions } from 'apexcharts';
+
 import { useState, useEffect, useMemo } from 'react';
-import { Sparklines, SparklinesCurve } from 'react-sparklines';
+import ReactApexChart from 'react-apexcharts';
 
 import { statsAPI } from '@/services/api';
 
@@ -20,14 +22,65 @@ export default function SuccessRateSparkline({
   const [data, setData] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  const currentRate = data.length > 0 ? data[data.length - 1] : 0;
+  const chartColor = currentRate <= dangerThreshold ? '#FCCEBB' : '#9DB2BF';
+
+  const series = useMemo(() => [{ name: 'Success Rate', data }], [data]);
+
+  const options: ApexOptions = useMemo(
+    () => ({
+      chart: {
+        id: `sparkline-${jobTypeId}`,
+        type: 'area',
+        sparkline: { enabled: true },
+        animations: { enabled: true },
+        toolbar: { show: false },
+        zoom: { enabled: false },
+      },
+      stroke: {
+        curve: 'straight',
+        width: 2,
+        colors: [chartColor],
+      },
+      fill: {
+        type: 'gradient',
+        gradient: {
+          shadeIntensity: 0.1,
+          opacityFrom: 0.6,
+          opacityTo: 0.15,
+          stops: [0, 100],
+        },
+        colors: [chartColor],
+      },
+      dataLabels: { enabled: false },
+      tooltip: {
+        fixed: { enabled: true, position: 'top', offsetY: 48 },
+        enabled: true,
+        x: {
+          formatter: (val: number) => `${Math.round(val)}`,
+        },
+        y: {
+          formatter: (val: number) => `${Math.round(val)}%`,
+          title: { formatter: () => 'success' },
+        },
+      },
+      yaxis: {
+        min: 0,
+        max: 100,
+      },
+      colors: [chartColor],
+    }),
+    [chartColor, jobTypeId]
+  );
+
   useEffect(() => {
     async function fetchData() {
       try {
         setLoading(true);
-        const response = await statsAPI.getJobTypeStats(jobTypeId, '7d');
+        const response = await statsAPI.getJobTypeStats(jobTypeId, '30d');
 
         if (response.data && response.data.length) {
-          const successRates = response.data.map((day) => {
+          const successRates = response.data.map((day: any) => {
             const total = day.total || 0;
             const passed = day.passed || 0;
 
@@ -35,6 +88,7 @@ export default function SuccessRateSparkline({
           });
 
           setData(successRates);
+          setError(null);
         } else {
           setData([]);
           setError('No data available');
@@ -69,10 +123,6 @@ export default function SuccessRateSparkline({
     );
   }
 
-  // Calculate the current or yesterday/today's success rate (last value)
-  const currentRate = data.length > 0 ? data[data.length - 1] : 0;
-  const chartColor = currentRate <= dangerThreshold ? '#FFBABA' : '#9DB2BF';
-
   return (
     <div
       className='flex gap-2 justify-center'
@@ -83,30 +133,13 @@ export default function SuccessRateSparkline({
         {currentRate}%
       </div>
       <div className='sparkline-container' style={{ width, height }}>
-        <Sparklines data={data} min={0} max={100} height={height} width={width}>
-          <SparklinesCurve
-            style={{
-              fill: `url(#sparkline-gradient-${jobTypeId})`,
-              fillOpacity: 1,
-              stroke: chartColor,
-              strokeWidth: 2,
-            }}
-          />
-
-          {/* Define gradient */}
-          <defs>
-            <linearGradient
-              id={`sparkline-gradient-${jobTypeId}`}
-              x1='0'
-              y1='0'
-              x2='0'
-              y2='1'
-            >
-              <stop offset='0%' stopColor={chartColor} stopOpacity={0.3} />
-              <stop offset='100%' stopColor={chartColor} stopOpacity={0.05} />
-            </linearGradient>
-          </defs>
-        </Sparklines>
+        <ReactApexChart
+          options={options}
+          series={series}
+          type='area'
+          width={width}
+          height={height}
+        />
       </div>
     </div>
   );
