@@ -45,6 +45,7 @@ export default function JobTypesTreemap({
         data: items.map((jt) => ({
           x: jt.name,
           y: jt.stats?.monthly_runs || 0,
+          success: jt.stats?.success_rate ?? null,
         })),
       };
     });
@@ -54,17 +55,41 @@ export default function JobTypesTreemap({
     chart: {
       type: 'treemap',
       toolbar: { show: false },
+      animations: { enabled: true },
+    },
+    stroke: {
+      show: true,
+      width: 8,
+      colors: ['#fff'],
     },
     legend: { show: false },
     plotOptions: {
       treemap: {
+        enableShades: true,
+        shadeIntensity: 0.5,
         distributed: false,
+        borderRadius: 16,
       },
     },
     dataLabels: {
       enabled: true,
       style: { fontSize: '14px', colors: ['#000'] },
+      formatter: function (text: string, opts) {
+        const item = series[opts.seriesIndex].data[opts.dataPointIndex];
+
+        return item.success != null
+          ? [text, `${item.y} (${item.success}%)`]
+          : [text, `${item.y}`];
+      },
     },
+    states: {
+      hover: {
+        filter: {
+          type: 'none',
+        },
+      },
+    },
+    colors: ['#E8FEB9', '#FEE6EE', '#E7F6FE', '#F4E7FE', '#FCC6BB', '#FCBBF4'],
   };
 
   return (
