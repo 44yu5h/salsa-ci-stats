@@ -19,10 +19,18 @@ export default function SuccessRateSparkline({
   height = 35,
 }: SparklineProps) {
   const [loading, setLoading] = useState(true);
-  const [data, setData] = useState<number[]>([]);
+  const [data, setData] = useState<
+    {
+      x: number;
+      y: number;
+      total: number;
+      passed: number;
+      date?: string;
+    }[]
+  >([]);
   const [error, setError] = useState<string | null>(null);
 
-  const currentRate = data.length > 0 ? data[data.length - 1] : 0;
+  const currentRate = data.length > 0 ? data[data.length - 1].y : 0;
   const chartColor = currentRate <= dangerThreshold ? '#FCCEBB' : '#9DB2BF';
 
   const series = useMemo(() => [{ name: 'Success Rate', data }], [data]);
@@ -57,12 +65,22 @@ export default function SuccessRateSparkline({
         fixed: { enabled: true, position: 'top', offsetY: 48 },
         enabled: true,
         x: {
-          formatter: (val: number) => `${Math.round(val)}`,
+          formatter: (val) => new Date(val).toDateString() || '',
         },
         y: {
-          formatter: (val: number) => `${Math.round(val)}%`,
-          title: { formatter: () => 'success' },
+          title: { formatter: () => '' },
+          formatter: function (val: number, opts: any) {
+            const { seriesIndex, dataPointIndex, w } = opts || {};
+            const point =
+              w?.config?.series?.[seriesIndex]?.data?.[dataPointIndex] || {};
+            const total = typeof point.total === 'number' ? point.total : 0;
+            const passed = typeof point.passed === 'number' ? point.passed : 0;
+
+            return `${passed} of ${total} (${Math.round(val)}%)<br/>
+              <p class='text-gray-400 font-normal'>jobs passed</p>`;
+          },
         },
+        marker: { show: false },
       },
       yaxis: {
         min: 0,
@@ -80,14 +98,16 @@ export default function SuccessRateSparkline({
         const response = await statsAPI.getJobTypeStats(jobTypeId, '30d');
 
         if (response.data && response.data.length) {
-          const successRates = response.data.map((day: any) => {
+          const points = response.data.map((day: any) => {
             const total = day.total || 0;
             const passed = day.passed || 0;
+            const y = total > 0 ? Math.round((passed / total) * 100) : 0;
+            const x = Date.parse(day.date);
 
-            return total > 0 ? Math.round((passed / total) * 100) : 0;
+            return { x, y, total, passed };
           });
 
-          setData(successRates);
+          setData(points);
           setError(null);
         } else {
           setData([]);
