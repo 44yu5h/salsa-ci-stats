@@ -3,6 +3,7 @@ import { Button, Chip, Divider, Link, Tooltip } from '@heroui/react';
 import { LuPackage2 } from 'react-icons/lu';
 import { CgTag } from 'react-icons/cg';
 import { IoMail } from 'react-icons/io5';
+import { FiFileText } from 'react-icons/fi';
 
 import GitlabChips from '@/components/ui/GitlabChips';
 import { GitlabIcon } from '@/components/icons';
@@ -50,6 +51,7 @@ interface EntityCardProps {
   jobInfo?: JobInfo;
   pipelineInfo?: PipelineInfo;
   additionalCardBody?: React.ReactNode;
+  projectId?: number;
 }
 
 const EntityCard: React.FC<EntityCardProps> = ({
@@ -62,6 +64,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
   jobInfo,
   pipelineInfo,
   additionalCardBody,
+  projectId,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const icon = null;
@@ -76,6 +79,12 @@ const EntityCard: React.FC<EntityCardProps> = ({
       ? `${projectWebUrl}/-/pipelines/${pipelineInfo.id}`
       : null;
   const entityUrl = jobUrl ?? pipelineUrl ?? projectWebUrl ?? null;
+
+  // Build yaml route if we know the project id
+  const yamlProjectId = projectId ?? jobInfo?.project_id;
+  const yamlUrl = yamlProjectId
+    ? `/projects/${yamlProjectId}/ci-config`
+    : undefined;
 
   return (
     <div
@@ -300,6 +309,18 @@ const EntityCard: React.FC<EntityCardProps> = ({
                   <GitlabIcon size={28} />
                 </Button>
               </>
+            )}
+            {yamlUrl && (
+              <Button
+                isIconOnly
+                as={Link}
+                radius='full'
+                href={yamlUrl}
+                className='bg-white bg-opacity-40'
+                title='View CI Merged YAML'
+              >
+                <FiFileText size={22} />
+              </Button>
             )}
 
             {/* <Divider orientation='vertical' className='h-8' /> */}

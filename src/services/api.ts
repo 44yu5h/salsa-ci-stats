@@ -162,6 +162,11 @@ export const packagesAPI = {
   getById: (packageId: number) => api.get<Package>(`/packages/${packageId}`),
   getAll: (params?: JobFilterParams) =>
     api.get<PackagesResponse>('/packages/all', { params }),
+  // Get merged CI yaml for a project
+  getCIMergedYaml: (projectId: number, ref?: string) =>
+    api.get<{ projectId: number; merged_yaml: string }>(
+      `/ci-config/projects/${projectId}`
+    ),
 };
 
 export const jobTypesAPI = {

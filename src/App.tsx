@@ -8,6 +8,7 @@ import JobTypeDetailsScreen from '@/pages/JobTypeDetailsScreen';
 import JobTypesScreen from '@/pages/JobTypesScreen';
 import PipelinesScreen from '@/pages/PipelinesScreen';
 import ProjectsScreen from '@/pages/ProjectsScreen';
+import CIConfigScreen from '@/pages/CIConfigScreen';
 
 function App() {
   const isMaintenanceMode = import.meta.env.VITE_MAINTENANCE_MODE === 'true';
@@ -24,7 +25,10 @@ function App() {
         <Route index element={<JobTypesScreen />} />
         <Route path=':jobTypeName' element={<JobTypeDetailsScreen />} />
       </Route>
-      <Route path='/projects' element={<ProjectsScreen />} />
+      <Route path='/projects'>
+        <Route index element={<ProjectsScreen />} />
+        <Route path=':projectId/ci-config' element={<CIConfigScreen />} />
+      </Route>
       <Route path='/pipelines' element={<PipelinesScreen />} />
     </Routes>
   );

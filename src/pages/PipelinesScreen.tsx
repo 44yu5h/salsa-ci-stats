@@ -183,6 +183,7 @@ export default function PipelinesScreen() {
                 ref: pipeline.ref,
                 sha: pipeline.sha?.substring(0, 8),
               }}
+              projectId={pipeline.project_id}
             />
           )}
           defaultSort={{ field: 'created_at', order: 'DESC' }}
