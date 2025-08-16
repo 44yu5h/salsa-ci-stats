@@ -9,7 +9,7 @@ interface ActionButtonProps {
 interface CustomCardProps {
   hasHeader?: boolean;
   hasBody?: boolean;
-  isBodyCardTransparent?: boolean;
+  isBodyCardTransparent?: boolean | 'true&p-0';
   title?: string;
   description?: string;
   children?: ReactNode;
@@ -65,7 +65,15 @@ export default function CustomCard({
                 isBodyCardTransparent ? 'bg-transparent' : 'bg-white'
               }`}
             >
-              <CardBody className='p-6'>{children}</CardBody>
+              <CardBody
+                className={
+                  isBodyCardTransparent && isBodyCardTransparent === 'true&p-0'
+                    ? 'p-0'
+                    : 'p-6'
+                }
+              >
+                {children}
+              </CardBody>
             </Card>
           )}
         </div>
