@@ -1,3 +1,4 @@
+// Returns a formatted duration (e.g. "1d 2h 3m 4s")
 export const formatDuration = (seconds: number | string): string => {
   const totalSeconds =
     typeof seconds === 'string' ? parseInt(seconds) : seconds;
@@ -16,4 +17,20 @@ export const formatDuration = (seconds: number | string): string => {
   if (secs > 0 || result === '') result += `${secs}s`;
 
   return result.trim();
+};
+
+// Returns the short weekday (e.g. "Mon")
+export const formatShortWeekday = (iso: string): string => {
+  if (!iso) return '-';
+  const date = new Date(iso);
+
+  return date.toDateString().split(' ')[0]; // the first part (weekday)
+};
+
+// Returns a formatted date with weekday and date (e.g "Mon Jan 1")
+export const formatDateWithWeekday = (iso: string): string => {
+  if (!iso) return '-';
+  const date = new Date(iso);
+
+  return date.toDateString().slice(0, 10); // first 10 chars (e.g "Mon Jan 1")
 };
