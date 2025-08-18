@@ -69,11 +69,11 @@ const LineChart = ({
   };
 
   // MR configuration state
-  const [mrEnabled, setMrEnabled] = useState(false);
+  const [mrEnabled, setMrEnabled] = useState(true);
   const [avatarSize, setAvatarSize] = useState<
     'xs' | 'sm' | 'md' | 'lg' | 'xl'
   >('sm');
-  const [slicesEnabled, setSlicesEnabled] = useState(false);
+  const [slicesEnabled, setSlicesEnabled] = useState(true);
 
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -198,7 +198,7 @@ const LineChart = ({
                   <Avatar
                     src={mr.author_avatar_url}
                     name={mr.author_name.charAt(0)}
-                    className='border-2 border-white shadow-lg hover:shadow-xl transition-all duration-50'
+                    className='border-2 border-white hover:shadow-xl transition-all duration-50'
                     style={{
                       width: `${AVATAR_SIZE * 1.5}px`,
                       height: `${AVATAR_SIZE * 1.5}px`,
@@ -230,10 +230,12 @@ const LineChart = ({
               >
                 <Button
                   isIconOnly
-                  size='md'
                   radius='full'
+                  size='lg'
                   className={
-                    mrEnabled ? 'text-purple-600 bg-purple-200' : 'bg-gray-100'
+                    mrEnabled
+                      ? 'text-purple-600 bg-purple-200'
+                      : 'bg-white bg-opacity-50 text-zinc-600'
                   }
                 >
                   <FaCodeMerge size={18} />
