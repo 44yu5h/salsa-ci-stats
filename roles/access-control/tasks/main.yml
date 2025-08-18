@@ -1,0 +1,34 @@
+---
+- name: Configure all users
+  user:
+    state: present
+    name: "{{ item.key }}"
+    comment: "{{ item.value.comment }}"
+    password: "{{ item.value.password }}"
+    uid: "{{ item.value.uid }}"
+    group: 100 # all users part of 'users' group
+    groups:
+      - adm # access to read logs and monitoring
+      - sudo # super user access
+    shell: /bin/bash
+    create_home: yes
+  with_dict: "{{ current_users }}"
+#  no_log: True # Skip log to hide sensitive values
+
+- name: Add each users SSH key to their own authorized_keys
+  ansible.posix.authorized_key:
+    user: "{{ item.key }}"
+    key: "{{ item.value.ssh_keys.0 }}"
+    exclusive: yes
+  with_dict: "{{ current_users }}"
+
+- name: Ensure that sudo is installed
+  apt:
+    pkg: sudo
+    state: present
+
+- name: Enable sudo without password as all users only use SSH keys
+  copy:
+    content: "%sudo	ALL=(ALL) NOPASSWD: ALL"
+    dest: /etc/sudoers.d/staff
+    mode: 0600

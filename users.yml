@@ -1,0 +1,27 @@
+---
+# Generate password hash with: mkpasswd --method=SHA-512
+current_users:
+
+  otto:
+    comment: "Otto Kekäläinen"
+    uid: 1001
+    password: "$6$AH.ZfW2OspYj6$LB49rFv2Z0t5fFv8ag8fPlL3lXTyBTodc9p4Y94K8dQhen65H2M/66FjD6sfO84ND1/O.werwqrewrqwer.qn0"
+    admin: yes
+    ssh_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMdBlrVoDupARk3pd1Q9sDImaGCxEalcFt7QTqBa36kH
+
+  44yu5h:
+    comment: "Aayush Raj"
+    uid: 1002
+    password: "$6$AH.ZfW2OspYj6$LB49rFv2Z0t5fFv8ag8fPlL3lXTyBTodc9p4Y94K8dQhen65H2M/66FjD6sfO84ND1/O.werwqrewrqwer.qn0"
+    admin: yes
+    ssh_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINuDfMn3l3cpT4fRS2xz9rR9wH3/zOY5HdF0Nemme6W4
+
+  aquilamacedo:
+    comment: "Aquila Macedo"
+    uid: 1003
+    password: "$6$AH.ZfW2OspYj6$LB49rFv2Z0t5fFv8ag8fPlL3lXTyBTodc9p4Y94K8dQhen65H2M/66FjD6sfO84ND1/O.werwqrewrqwer.qn0"
+    admin: yes
+    ssh_keys:
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCrF05uBaqmCi3AurjiyFLZylOsVIO1bXcyCIwDrsLx89YOmH1Yb9rT1lFxEtAizmap+s1BTpYUXcDG8yIu6CfNLu0I+f+FzQJ7ptG23PDHIn2QkuuG1PjZRgd3ocHVJwRFWVG6exNJuoraJRfd+n4fUkzuRaGnKQIw2wBaYZDS78jHOZUYamLic2sCiXm+oOfP4rTgrZe9LywVPtpXPKjQ6joL6xTmJy0+pCB2QRB9H42JmiCTKBTvWimraC2xB5rtWwPpBkKBNDNhW0CnYwbytSX9kcmtCEXy1Si6oUU74bkzECB1NkkkenV6/Hgrml3rJWO78gzYYDYom3ad3wjOhnNa4c/0FbL6Ub3jqRLtqv9RE4A/kroRZJEc7a3NqNzjkH5bRsz2FInjGFyCbQxXl9c6t/zraqGw5ocJRg65HIjA/SWqABDfwhe8GQCIKFfwAlML/In06OjD53yIpWlUScSMixJEkBqDiS0XhQT284CTW9q10QwpKA7O6Vcd/UM3A2EBc6kg32dcgG4hpFCHVFUOFRsHGV7fvk4ePKaptqJ6NgcWL01iJpO1JCbwuAh5O97Xb8X7msdR0bhkEsntBOJNYrlgYtAyxrvvowz2Zp9stCb4t5QUU87Lw8I3vty1X4vJn2lAjkxXCa9t4/OHAwYAO2H+1Mm/Tv1wQGUsLw==

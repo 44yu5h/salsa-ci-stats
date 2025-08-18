@@ -1,0 +1,11 @@
+---
+- name: Enforce access control on all hosts (SSH/sudo settings)
+  hosts: all
+  become: true
+  remote_user: debian  # Default user on Infomaniak
+  max_fail_percentage: 0
+  vars_files:
+    - users.yml
+  roles:
+    - common # Ensure the environment adheres to our requirements
+    - access-control
