@@ -18,10 +18,8 @@ import {
   type Job,
   type JobFilterParams,
 } from '@/services/api';
-import {
-  fetchJobTypeStats,
-  formatDateByDuration,
-} from '@/services/statsService';
+import { fetchJobTypeStats } from '@/services/statsService';
+import { formatDateByDuration } from '@/utils/formatters';
 import CustomCard from '@/components/ui/CustomCard';
 
 export default function JobTypeDetailsScreen() {

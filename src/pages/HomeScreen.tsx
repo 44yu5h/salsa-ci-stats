@@ -9,10 +9,8 @@ import CustomCard from '@/components/ui/CustomCard';
 import JobTypesTable from '@/components/JobTypesTable';
 import LineChart from '@/components/ui/LineChart';
 import { statsAPI, jobTypesAPI, type JobType } from '@/services/api';
-import {
-  fetchPipelineStats,
-  formatDateByDuration,
-} from '@/services/statsService';
+import { fetchPipelineStats } from '@/services/statsService';
+import { formatDateByDuration } from '@/utils/formatters';
 
 export default function HomeScreen() {
   const navigate = useNavigate();

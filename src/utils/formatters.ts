@@ -19,6 +19,20 @@ export const formatDuration = (seconds: number | string): string => {
   return result.trim();
 };
 
+// Format date based on selected duration
+export const formatDateByDuration = (date: Date, duration: string): string => {
+  if (duration === '24h') {
+    return date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } else if (duration === '7d' || duration === '30d') {
+    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  } else {
+    return date.toLocaleDateString([], { month: 'short', year: '2-digit' });
+  }
+};
+
 // Returns the short weekday (e.g. "Mon")
 export const formatShortWeekday = (iso: string): string => {
   if (!iso) return '-';

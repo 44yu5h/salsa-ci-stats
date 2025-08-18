@@ -14,10 +14,8 @@ import {
   type Pipeline,
   type JobFilterParams,
 } from '@/services/api';
-import {
-  fetchPipelineStats,
-  formatDateByDuration,
-} from '@/services/statsService';
+import { fetchPipelineStats } from '@/services/statsService';
+import { formatDateByDuration } from '@/utils/formatters';
 
 export default function PipelinesScreen() {
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
