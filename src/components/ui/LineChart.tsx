@@ -13,6 +13,8 @@ import {
   DropdownItem,
   DropdownSection,
   Switch,
+  Card,
+  CardBody,
 } from '@heroui/react';
 import { ResponsiveLine } from '@nivo/line';
 import { useState } from 'react';
@@ -27,6 +29,7 @@ import {
   type ChartDataPoint,
 } from '@/services/mergeRequestService';
 import { DEFAULT_DURATION_OPTIONS, type Option } from '@/constants/defaults';
+import RadarChart from '@/components/charts/RadarChart';
 
 export interface ChartDataSeries {
   id: string;
@@ -218,6 +221,7 @@ const LineChart = ({
       <CustomCard
         title={title}
         description={description}
+        isBodyCardTransparent={'true&p-0'}
         headerContent={
           <div className='flex items-center gap-2'>
             <Dropdown>
@@ -323,112 +327,139 @@ const LineChart = ({
           </div>
         }
       >
-        <div className='w-full' style={{ height: `${height}px` }}>
-          {loading ? (
-            <div className='flex items-center justify-center h-full'>
-              <Spinner color='primary' />
-            </div>
-          ) : error ? (
-            <div className='flex items-center justify-center h-full'>
-              <div className='text-center'>
-                <p className='text-default-500 mb-2'>{error}</p>
-                {onRetry && (
-                  <button
-                    className='text-primary hover:underline'
-                    onClick={onRetry}
-                  >
-                    Retry
-                  </button>
+        <div className='flex flex-nowrap gap-4'>
+          {/* first child: Line chart */}
+          <Card className='shadow-none z-10 rounded-[30px] bg-white w-full inline-flex h-full'>
+            <CardBody className='py-6 px-2'>
+              <div className='w-full' style={{ height }}>
+                {loading ? (
+                  <div className='flex items-center justify-center h-full'>
+                    <Spinner color='primary' />
+                  </div>
+                ) : error ? (
+                  <div className='flex items-center justify-center h-full'>
+                    <div className='text-center'>
+                      <p className='text-default-500 mb-2'>{error}</p>
+                      {onRetry && (
+                        <button
+                          className='text-primary hover:underline'
+                          onClick={onRetry}
+                        >
+                          Retry
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : data.length === 0 ? (
+                  <div className='flex items-center justify-center h-full'>
+                    <p className='text-default-500'>
+                      No data available for the selected period
+                    </p>
+                  </div>
+                ) : (
+                  <ResponsiveLine
+                    data={data}
+                    margin={{ top: 20, right: 30, bottom: 50, left: 40 }}
+                    xScale={{
+                      type: 'time',
+                      format: 'native',
+                    }}
+                    xFormat={(date) => formatDate(date as Date)}
+                    yScale={{
+                      type: 'linear',
+                      min: 0,
+                      max: 'auto',
+                    }}
+                    curve='monotoneX'
+                    axisBottom={{
+                      format: formatDate,
+                      tickValues:
+                        selectedDuration === '24h'
+                          ? 8
+                          : selectedDuration === '7d'
+                            ? 8
+                            : 9,
+                    }}
+                    enablePoints={false}
+                    enableArea={true}
+                    enableSlices={
+                      mrEnabled ? (slicesEnabled ? 'x' : undefined) : 'x'
+                    }
+                    areaOpacity={0.15}
+                    layers={[
+                      'grid',
+                      'axes',
+                      'areas',
+                      'crosshair',
+                      'lines',
+                      'points',
+                      'slices',
+                      'legends',
+                      MergeRequestAvatarLayer,
+                    ]}
+                    legends={[
+                      {
+                        anchor: 'bottom-right',
+                        direction: 'row',
+                        justify: false,
+                        translateY: 52,
+                        itemsSpacing: 0,
+                        itemDirection: 'left-to-right',
+                        itemWidth: 80,
+                        itemHeight: 20,
+                        symbolSize: 12,
+                        symbolShape: 'circle',
+                        itemOpacity: 0.5,
+                      },
+                    ]}
+                    theme={{
+                      axis: {
+                        ticks: {
+                          text: {
+                            fontSize: 12,
+                            fill: '#bbb',
+                          },
+                        },
+                      },
+                      grid: {
+                        line: {
+                          stroke: '#eaeaea',
+                          strokeWidth: 1,
+                        },
+                      },
+                      tooltip: {
+                        container: {
+                          backgroundColor: 'white',
+                          boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
+                          borderRadius: '20px',
+                          padding: '10px 15px',
+                        },
+                      },
+                    }}
+                    colors={{ datum: 'color' }}
+                  />
                 )}
               </div>
-            </div>
-          ) : data.length === 0 ? (
-            <div className='flex items-center justify-center h-full'>
-              <p className='text-default-500'>
-                No data available for the selected period
-              </p>
-            </div>
-          ) : (
-            <ResponsiveLine
-              data={data}
-              margin={{ top: 10, right: 30, bottom: 50, left: 40 }}
-              xScale={{
-                type: 'time',
-                format: 'native',
-              }}
-              xFormat={(date) => formatDate(date as Date)}
-              yScale={{
-                type: 'linear',
-                min: 0,
-                max: 'auto',
-              }}
-              curve='monotoneX'
-              axisBottom={{
-                format: formatDate,
-                tickValues:
-                  selectedDuration === '24h'
-                    ? 8
-                    : selectedDuration === '7d'
-                      ? 8
-                      : 9,
-              }}
-              enablePoints={false}
-              enableArea={true}
-              enableSlices={mrEnabled ? (slicesEnabled ? 'x' : undefined) : 'x'}
-              areaOpacity={0.15}
-              layers={[
-                'grid',
-                'axes',
-                'areas',
-                'crosshair',
-                'lines',
-                'points',
-                'slices',
-                'legends',
-                MergeRequestAvatarLayer,
-              ]}
-              legends={[
-                {
-                  anchor: 'bottom-right',
-                  direction: 'row',
-                  justify: false,
-                  translateY: 52,
-                  itemsSpacing: 0,
-                  itemDirection: 'left-to-right',
-                  itemWidth: 80,
-                  itemHeight: 20,
-                  symbolSize: 12,
-                  symbolShape: 'circle',
-                  itemOpacity: 0.5,
-                },
-              ]}
-              theme={{
-                axis: {
-                  ticks: {
-                    text: {
-                      fontSize: 12,
-                      fill: '#bbb',
-                    },
-                  },
-                },
-                grid: {
-                  line: {
-                    stroke: '#eaeaea',
-                    strokeWidth: 1,
-                  },
-                },
-                tooltip: {
-                  container: {
-                    backgroundColor: 'white',
-                    boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
-                    borderRadius: '20px',
-                    padding: '10px 15px',
-                  },
-                },
-              }}
-              colors={{ datum: 'color' }}
-            />
-          )}
+            </CardBody>
+          </Card>
+
+          {/* 2nd child: Radar chart */}
+          <Card className='shadow-none z-10 rounded-[30px] bg-white min-w-fit inline-flex h-full'>
+            <CardBody className='p-6'>
+              <div
+                className='w-full justify-self-center min-w-[300px] md:w-[300px] lg:w-[330px] 2xl:w-[360px]'
+                style={{ height }}
+              >
+                {true && (
+                  <RadarChart
+                    series={data}
+                    height={height}
+                    selectedDuration={selectedDuration}
+                  />
+                )}
+              </div>
+            </CardBody>
+          </Card>
         </div>
       </CustomCard>
 
