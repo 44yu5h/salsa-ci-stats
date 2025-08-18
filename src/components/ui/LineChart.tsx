@@ -19,6 +19,7 @@ import {
 import { ResponsiveLine } from '@nivo/line';
 import { useState } from 'react';
 import { FaCodeMerge } from 'react-icons/fa6';
+import { TbChartArcs3 } from 'react-icons/tb';
 
 import CustomCard from '@/components/ui/CustomCard';
 import MergeRequestModal from '@/components/ui/MergeRequestModal';
@@ -74,6 +75,9 @@ const LineChart = ({
     'xs' | 'sm' | 'md' | 'lg' | 'xl'
   >('sm');
   const [slicesEnabled, setSlicesEnabled] = useState(true);
+
+  // Radar chart visibility
+  const [radarEnabled, setRadarEnabled] = useState(false);
 
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -224,6 +228,20 @@ const LineChart = ({
         isBodyCardTransparent={'true&p-0'}
         headerContent={
           <div className='flex items-center gap-2'>
+            {/* Radar toggle button */}
+            <Button
+              isIconOnly
+              radius='full'
+              size='lg'
+              className={
+                radarEnabled
+                  ? 'text-blue-800 bg-blue-100'
+                  : 'bg-white bg-opacity-50 text-zinc-600'
+              }
+              startContent={<TbChartArcs3 size={22} />}
+              onPress={() => setRadarEnabled((v) => !v)}
+            />
+
             <Dropdown>
               <DropdownTrigger
                 onPress={() => (!mrEnabled ? setMrEnabled(true) : '')}
@@ -234,7 +252,7 @@ const LineChart = ({
                   size='lg'
                   className={
                     mrEnabled
-                      ? 'text-purple-600 bg-purple-200'
+                      ? 'text-purple-800 bg-purple-200'
                       : 'bg-white bg-opacity-50 text-zinc-600'
                   }
                 >
@@ -446,22 +464,24 @@ const LineChart = ({
           </Card>
 
           {/* 2nd child: Radar chart */}
-          <Card className='shadow-none z-10 rounded-[30px] bg-white min-w-fit inline-flex h-full'>
-            <CardBody className='p-6'>
-              <div
-                className='w-full justify-self-center min-w-[300px] md:w-[300px] lg:w-[330px] 2xl:w-[360px]'
-                style={{ height }}
-              >
-                {true && (
-                  <RadarChart
-                    series={data}
-                    height={height}
-                    selectedDuration={selectedDuration}
-                  />
-                )}
-              </div>
-            </CardBody>
-          </Card>
+          {radarEnabled && (
+            <Card className='shadow-none z-10 rounded-[30px] bg-white min-w-fit inline-flex h-full'>
+              <CardBody className='p-6'>
+                <div
+                  className='w-full justify-self-center min-w-[300px] md:w-[300px] lg:w-[330px] 2xl:w-[360px]'
+                  style={{ height }}
+                >
+                  {true && (
+                    <RadarChart
+                      series={data}
+                      height={height}
+                      selectedDuration={selectedDuration}
+                    />
+                  )}
+                </div>
+              </CardBody>
+            </Card>
+          )}
         </div>
       </CustomCard>
 
