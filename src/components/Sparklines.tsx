@@ -30,7 +30,11 @@ export default function SuccessRateSparkline({
   const [error, setError] = useState<string | null>(null);
 
   const currentRate = data.length > 0 ? data[data.length - 1].y : 0;
-  const chartColor = currentRate <= dangerThreshold ? '#FCCEBB' : '#9DB2BF';
+  const isUnderDangerThreshold =
+    data.length > 0 &&
+    data[data.length - 1].total > 2 &&
+    currentRate <= dangerThreshold;
+  const chartColor = isUnderDangerThreshold ? '#FCCEBB' : '#9DB2BF';
 
   const series = useMemo(() => [{ name: 'Success Rate', data }], [data]);
 
