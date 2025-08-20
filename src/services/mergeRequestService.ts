@@ -64,6 +64,7 @@ export const findClosestDataPoint = (
       Math.abs(pointA.x.getTime() - mergeTime.getTime()) -
       Math.abs(pointB.x.getTime() - mergeTime.getTime())
   );
+  sortedDataPoints[0].y = sortedDataPoints[0].y ?? 0;
 
   return sortedDataPoints[0];
 };
