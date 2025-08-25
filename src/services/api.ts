@@ -1,10 +1,13 @@
 import axios from 'axios';
 
+// API Configuration
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_VERSION = import.meta.env.VITE_API_VERSION || 'v1';
+const API_URL = `${API_BASE_URL}/api/${API_VERSION}`;
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: API_URL,
   timeout: 10000,
 });
 
