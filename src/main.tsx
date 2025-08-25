@@ -9,9 +9,23 @@ import App from './App.tsx';
 import { Provider } from './provider.tsx';
 import '@/styles/globals.css';
 
+// Set basename based on build mode
+const getBasename = () => {
+  const mode = import.meta.env.MODE;
+
+  switch (mode) {
+    case 'gitlab-pages':
+      return '/ci-dashboard/';
+    case 'production':
+    case 'development':
+    default:
+      return '/';
+  }
+};
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter basename='/ci-dashboard/'>
+    <BrowserRouter basename={getBasename()}>
       <HeroUIProvider>
         <ToastProvider placement={'top-center'} toastOffset={60} />
         <Provider>

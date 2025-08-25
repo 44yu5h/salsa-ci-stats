@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:gitlab": "tsc && vite build --mode gitlab-pages",
     "lint": "eslint --fix",
     "preview": "vite preview"
   },

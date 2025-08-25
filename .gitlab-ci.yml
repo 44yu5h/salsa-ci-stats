@@ -6,7 +6,7 @@ image: node:latest
 pages:
   script:
     - npm ci
-    - npm run build
+    - npm run build:gitlab # uses ci-dashboard base path
     - mv dist public
     # Redirect all SPA routes to index.html
     - echo "/ci-dashboard/*  /ci-dashboard/index.html  200" > public/_redirects
