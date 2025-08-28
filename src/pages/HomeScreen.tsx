@@ -20,6 +20,7 @@ export default function HomeScreen() {
     pipelinesCount: 0,
     packagesCount: 0,
     successRate: 0,
+    ciMinutes: 0,
     loading: true,
   });
   const [jobTypes, setJobTypes] = useState<JobType[]>([]);
@@ -119,9 +120,9 @@ export default function HomeScreen() {
                 Salsa CI health and potential systemic regressions.
               </p>
             </div>
-            <Spacer className='lg:min-w-0 xl:min-w-28 2xl:min-w-96' />
+            <Spacer className='lg:min-w-0 xl:min-w-24 2xl:min-w-72' />
             {/* Quick overview stats */}
-            <div className='flex gap-12 pr-10'>
+            <div className='flex gap-10 pr-10'>
               <div>
                 <h3 className='text-xl font-semibold'>Packages</h3>
                 <p className='text-sm text-default-500'>With CI enabled</p>
@@ -144,6 +145,16 @@ export default function HomeScreen() {
                   Across {stats.jobTypesCount} types
                 </p>
                 <p className='text-3xl font-bold mt-2'>{stats.jobsCount}</p>
+              </div>
+
+              <div>
+                <h3 className='text-xl font-semibold text-nowrap'>
+                  CI Minutes
+                </h3>
+                <p className='text-sm text-default-500'>
+                  Consumed {Math.floor(stats.ciMinutes / 60)} hrs.
+                </p>
+                <p className='text-3xl font-bold mt-2'>{stats.ciMinutes}</p>
               </div>
             </div>
           </div>

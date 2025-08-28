@@ -82,6 +82,7 @@ export interface DashboardStats {
   pipelinesCount: number;
   packagesCount: number;
   successRate: number;
+  ciMinutes: number;
 }
 
 export interface PipelineStats {
