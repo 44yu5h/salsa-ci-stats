@@ -37,8 +37,8 @@ export default function CustomCard({
   switchCardButtons,
 }: CustomCardProps) {
   return (
-    <div className='container mx-auto px-6 py-12'>
-      <div className='grid w-full grid-cols-[1fr,auto] items-stretch gap-4 [&>*]:min-w-0'>
+    <div className='container mx-auto lg:px-6 py-12'>
+      <div className='grid w-full grid-cols-[1fr,auto] items-stretch lg:gap-4 [&>*]:min-w-0'>
         <Card className='rounded-[38px] bg-[rgba(255,255,255,0.35)] shadow-none backdrop-blur-sm'>
           <div className='p-4'>
             {/* card header */}
@@ -46,7 +46,9 @@ export default function CustomCard({
               <div className='pl-3 pr-2 flex w-full justify-between gap-2'>
                 <div className='gap-3 align-middle'>
                   <p className='text-xl font-bold text-slate-900'>{title}</p>
-                  <p className='text-slate-600 text-sm'>{description}</p>
+                  <p className='text-slate-600 text-sm hidden lg:block'>
+                    {description}
+                  </p>
                 </div>
                 {/* Header actions */}
                 {headerContent}
@@ -93,7 +95,7 @@ export default function CustomCard({
         </Card>
         {/* Toggle buttons */}
         {switchCardButtons && (
-          <div className='flex flex-col gap-2 p-4 justify-start bg-[rgba(255,255,255,0.35)] rounded-full backdrop-blur-sm'>
+          <div className='flex flex-col gap-2 p-4 justify-start bg-[rgba(255,255,255,0.35)] rounded-full backdrop-blur-sm md:hidden'>
             {switchCardButtons.map((button, index) => (
               <Button
                 key={index}

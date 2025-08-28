@@ -17,7 +17,7 @@ import {
   CardBody,
 } from '@heroui/react';
 import { ResponsiveLine } from '@nivo/line';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { FaCodeMerge } from 'react-icons/fa6';
 import {
   TbChartArcs3,
@@ -60,7 +60,6 @@ interface LineChartProps {
   onDurationChange: (duration: string) => void;
   durationOptions?: Option[];
   formatDate: (date: Date) => string;
-  height?: number;
 }
 
 const LineChart = ({
@@ -74,7 +73,6 @@ const LineChart = ({
   onDurationChange,
   durationOptions = DEFAULT_DURATION_OPTIONS,
   formatDate,
-  height = 350,
 }: LineChartProps) => {
   const handleDurationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onDurationChange(e.target.value);
@@ -133,6 +131,19 @@ const LineChart = ({
     data,
     transformedData
   );
+
+  // Responsive height:
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth < 1024); // lg breakpoint
+    };
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+  const height = isMobile ? 280 : 350;
 
   // Custom layer for rendering merge request avatars on the chart
   const MergeRequestAvatarLayer = ({

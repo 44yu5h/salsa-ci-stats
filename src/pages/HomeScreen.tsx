@@ -103,12 +103,14 @@ export default function HomeScreen() {
     <div className='min-h-screen bg-grid-light'>
       <NavigationBar />
 
-      <div className='container mx-auto px-6 pt-20 pb-16'>
+      <div className='container mx-auto xl:px-6 pt-20 pb-16'>
         <CustomCard isBodyCardTransparent={true}>
-          <div className='px-8 justify-between flex'>
-            <div className='mb-4 px-8'>
-              <h1 className='text-4xl font-bold mb-2'>Salsa CI Statistics</h1>
-              <p className='flex-wrap text-lg text-default-500'>
+          <div className='xl:px-8 xl:justify-between xl:flex'>
+            <div className='mb-8 xl:px-8 sm:mb-8'>
+              <h1 className='text-4xl md:text-3xl font-bold mb-2'>
+                Salsa CI Statistics
+              </h1>
+              <p className='flex-wrap lg:text-lg text-default-500'>
                 Statistics about public{' '}
                 <a
                   href='https://salsa.debian.org/salsa-ci-team/pipeline'
@@ -122,7 +124,7 @@ export default function HomeScreen() {
             </div>
             <Spacer className='lg:min-w-0 xl:min-w-24 2xl:min-w-72' />
             {/* Quick overview stats */}
-            <div className='flex gap-10 pr-10'>
+            <div className='flex gap-10 items-center justify-center'>
               <div>
                 <h3 className='text-xl font-semibold'>Packages</h3>
                 <p className='text-sm text-default-500'>With CI enabled</p>

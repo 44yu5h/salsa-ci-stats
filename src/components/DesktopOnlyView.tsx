@@ -32,7 +32,8 @@ export default function DesktopOnlyView({
         <h1 className='text-2xl font-bold mb-4'>Desktop View Required</h1>
         <p className='mb-6 max-w-md'>
           This application is not yet optimized for small screens. Please access
-          it from a device with a screen width of at least {minWidth}px.
+          it from a device with a screen width of at least {minWidth}px or try
+          enabling desktop-mode.
         </p>
         <div className='text-primary mt-4'>
           <p>Recommended: Desktop or Tablet in landscape mode</p>

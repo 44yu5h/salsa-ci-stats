@@ -223,11 +223,7 @@ export default function JobTypeDetailsScreen() {
             </div>
           </div>
         </div>
-
-        <CustomCard
-          isBodyCardTransparent={true}
-          description={jobType.description ?? undefined}
-        />
+        <span className='p-8'> {jobType.description ?? undefined} </span>
 
         {/* Stats Graph */}
         <LineChart
