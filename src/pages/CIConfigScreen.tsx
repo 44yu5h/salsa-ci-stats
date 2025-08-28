@@ -44,7 +44,7 @@ export default function ProjectCIMergedYamlScreen() {
   };
 
   return (
-    <div className='min-h-screen bg-periwinkle-light'>
+    <div className='min-h-screen bg-grid-light'>
       <NavigationBar />
       <div className='container mx-auto px-16 pt-20 pb-16'>
         {/* card wrapping the YAML output */}

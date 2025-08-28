@@ -93,7 +93,7 @@ export default function JobTypesScreen() {
   };
 
   return (
-    <div className='min-h-screen bg-periwinkle-light'>
+    <div className='min-h-screen bg-grid-light'>
       <NavigationBar />
 
       <div className='container mx-auto px-6 pt-20 pb-16'>

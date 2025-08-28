@@ -159,7 +159,7 @@ export default function JobTypeDetailsScreen() {
 
   if (loading && !jobs.length) {
     return (
-      <div className='min-h-screen bg-periwinkle-light flex items-center justify-center'>
+      <div className='min-h-screen bg-grid-light flex items-center justify-center'>
         <Spinner color='primary' size='lg' />
       </div>
     );
@@ -167,7 +167,7 @@ export default function JobTypeDetailsScreen() {
 
   if (!jobType) {
     return (
-      <div className='min-h-screen bg-periwinkle-light'>
+      <div className='min-h-screen bg-grid-light'>
         <NavigationBar />
         <div className='container mx-auto px-6 pt-20 pb-16 text-center'>
           <h1 className='text-4xl font-bold mb-4'>Job Type Not Found</h1>
@@ -183,7 +183,7 @@ export default function JobTypeDetailsScreen() {
   }
 
   return (
-    <div className='min-h-screen bg-periwinkle-light'>
+    <div className='min-h-screen bg-grid-light'>
       <NavigationBar />
 
       <div className='container mx-auto px-6 pt-20'>

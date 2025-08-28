@@ -365,7 +365,7 @@ export default function IndexPage() {
   }
 
   return (
-    <div className='min-h-screen bg-periwinkle-light'>
+    <div className='min-h-screen bg-grid-light'>
       <NavigationBar />
       <div className='container mx-auto px-6 py-12'>
         {currentView === 'main' && renderTabNavigation()}

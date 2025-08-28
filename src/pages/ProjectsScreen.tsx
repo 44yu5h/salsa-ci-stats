@@ -82,9 +82,9 @@ export default function ProjectsScreen() {
 
   if (loading && packages.length === 0) {
     return (
-      <div className='min-h-screen bg-periwinkle-light'>
+      <div className='min-h-screen bg-grid-light'>
         <NavigationBar />
-        <div className='min-h-screen bg-periwinkle-light flex items-center justify-center'>
+        <div className='min-h-screen bg-grid-light flex items-center justify-center'>
           <Spinner color='primary' size='lg' />
         </div>
       </div>
@@ -92,7 +92,7 @@ export default function ProjectsScreen() {
   }
 
   return (
-    <div className='min-h-screen bg-periwinkle-light'>
+    <div className='min-h-screen bg-grid-light'>
       <NavigationBar />
       <div className='container mx-auto px-4 py-8'>
         <EntityGrid

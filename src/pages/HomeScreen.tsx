@@ -93,14 +93,14 @@ export default function HomeScreen() {
 
   if (stats.loading) {
     return (
-      <div className='min-h-screen bg-periwinkle-light flex items-center justify-center'>
+      <div className='min-h-screen bg-grid-light flex items-center justify-center'>
         <Spinner color='primary' size='lg' />
       </div>
     );
   }
 
   return (
-    <div className='min-h-screen bg-periwinkle-light'>
+    <div className='min-h-screen bg-grid-light'>
       <NavigationBar />
 
       <div className='container mx-auto px-6 pt-20 pb-16'>
