@@ -19,7 +19,13 @@ import {
 import { ResponsiveLine } from '@nivo/line';
 import { useState } from 'react';
 import { FaCodeMerge } from 'react-icons/fa6';
-import { TbChartArcs3, TbChartLine, TbCalendar } from 'react-icons/tb';
+import {
+  TbChartArcs3,
+  TbChartLine,
+  TbCalendar,
+  TbHash,
+  TbPercentage,
+} from 'react-icons/tb';
 
 import CustomCard from '@/components/ui/CustomCard';
 import MergeRequestModal from '@/components/ui/MergeRequestModal';
@@ -32,6 +38,10 @@ import {
 import { DEFAULT_DURATION_OPTIONS, type Option } from '@/constants/defaults';
 import RadarChart from '@/components/charts/RadarChart';
 import CalendarHeatmap from '@/components/charts/CalendarHeatmap';
+import {
+  transformSeriesByViewMode,
+  getPipelineSeriesForMR,
+} from '@/services/statsService';
 
 export interface ChartDataSeries {
   id: string;
@@ -69,6 +79,9 @@ const LineChart = ({
   const handleDurationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onDurationChange(e.target.value);
   };
+
+  // Data view mode state
+  const [dataViewMode, setDataViewMode] = useState<'count' | 'rate'>('count');
 
   // MR configuration state
   const [mrEnabled, setMrEnabled] = useState(true);
@@ -111,8 +124,15 @@ const LineChart = ({
     mrEnabled ? selectedDuration : ''
   );
 
+  // Transform data based on view mode
+  const transformedData = transformSeriesByViewMode(data, dataViewMode);
+
   // Grab the main pipeline series for position of merge request markers
-  const pipelineDataSeries = data.find((series) => series.id === 'Total');
+  const pipelineDataSeries = getPipelineSeriesForMR(
+    dataViewMode,
+    data,
+    transformedData
+  );
 
   // Custom layer for rendering merge request avatars on the chart
   const MergeRequestAvatarLayer = ({
@@ -250,6 +270,34 @@ const LineChart = ({
             switchCardButtons={switchCardButtons}
             headerContent={
               <div className='flex items-center gap-2'>
+                {/* Data View Mode Button Group */}
+                <div className='flex bg-white bg-opacity-50 rounded-full'>
+                  <Button
+                    isIconOnly
+                    radius='full'
+                    size='lg'
+                    className={
+                      dataViewMode === 'count'
+                        ? 'text-tint-800 bg-tint-200'
+                        : 'bg-transparent text-zinc-600'
+                    }
+                    startContent={<TbHash size={20} />}
+                    onPress={() => setDataViewMode('count')}
+                  />
+                  <Button
+                    isIconOnly
+                    radius='full'
+                    size='lg'
+                    className={
+                      dataViewMode === 'rate'
+                        ? 'text-tint-800 bg-tint-200'
+                        : 'bg-transparent text-zinc-600'
+                    }
+                    startContent={<TbPercentage size={20} />}
+                    onPress={() => setDataViewMode('rate')}
+                  />
+                </div>
+
                 {/* Radar toggle button */}
                 <Button
                   isIconOnly
@@ -402,7 +450,7 @@ const LineChart = ({
                       </div>
                     ) : (
                       <ResponsiveLine
-                        data={data}
+                        data={transformedData}
                         margin={{ top: 20, right: 30, bottom: 50, left: 40 }}
                         xScale={{
                           type: 'time',
@@ -412,7 +460,7 @@ const LineChart = ({
                         yScale={{
                           type: 'linear',
                           min: 0,
-                          max: 'auto',
+                          max: dataViewMode === 'rate' ? 100 : 'auto',
                         }}
                         curve='monotoneX'
                         axisBottom={{
@@ -423,6 +471,12 @@ const LineChart = ({
                               : selectedDuration === '7d'
                                 ? 8
                                 : 9,
+                        }}
+                        axisLeft={{
+                          format: (value) =>
+                            dataViewMode === 'rate'
+                              ? `${value}%`
+                              : value.toString(),
                         }}
                         enablePoints={false}
                         enableArea={true}

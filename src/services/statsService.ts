@@ -18,6 +18,68 @@ export const toChartDataSeries = (data: any[]): ChartDataSeries[] =>
     })),
   }));
 
+// Build success/failure rate series from Total/Passed/Failed
+export const transformSeriesByViewMode = (
+  series: ChartDataSeries[],
+  mode: 'count' | 'rate'
+): ChartDataSeries[] => {
+  if (mode === 'count' || !series?.length) return series;
+
+  const totalSeries = series.find((s) => s.id === 'Total');
+  const passedSeries = series.find((s) => s.id === 'Passed');
+  const failedSeries = series.find((s) => s.id === 'Failed');
+
+  if (!totalSeries || !passedSeries || !failedSeries) return series;
+
+  const passedMap = new Map<number, number>(
+    passedSeries.data.map((p) => [p.x.getTime(), p.y])
+  );
+  const failedMap = new Map<number, number>(
+    failedSeries.data.map((p) => [p.x.getTime(), p.y])
+  );
+
+  const round1 = (n: number) => Math.round(n * 10) / 10;
+  const passedColor =
+    SERIES_SPEC.find((s) => s.id === 'Passed')?.color || '#A0E9FF';
+  const failedColor =
+    SERIES_SPEC.find((s) => s.id === 'Failed')?.color || '#FFB4B4';
+
+  const successRate: ChartDataSeries = {
+    id: 'Success_Rate',
+    color: passedColor,
+    data: totalSeries.data.map((t) => {
+      const total = t.y ?? 0;
+      const passed = passedMap.get(t.x.getTime()) ?? 0;
+      const rate = total > 0 ? (passed / total) * 100 : 0;
+      return { x: t.x, y: round1(rate) };
+    }),
+  };
+
+  const failureRate: ChartDataSeries = {
+    id: 'Failure_Rate',
+    color: failedColor,
+    data: totalSeries.data.map((t) => {
+      const total = t.y ?? 0;
+      const failed = failedMap.get(t.x.getTime()) ?? 0;
+      const rate = total > 0 ? (failed / total) * 100 : 0;
+      return { x: t.x, y: round1(rate) };
+    }),
+  };
+
+  return [successRate, failureRate];
+};
+
+// Choose the series to anchor MR avatars against
+export const getPipelineSeriesForMR = (
+  mode: 'count' | 'rate',
+  original: ChartDataSeries[],
+  transformed: ChartDataSeries[]
+): ChartDataSeries | undefined => {
+  return mode === 'count'
+    ? original.find((s) => s.id === 'Total')
+    : transformed.find((s) => s.id === 'Success_Rate');
+};
+
 // For line chart
 export const fetchPipelineStats = async (
   duration: string
