@@ -145,7 +145,7 @@ const getJobsByJobType = async (req, res) => {
     // Handle and validate query params
     const filterParams = parseFilterParams(req.query, {
       defaultSortBy: 'started_at',
-      defaultLimit: 10,
+      defaultLimit: 36,
     });
 
     const result = await jobModel.getJobsByJobType(jobTypeName, filterParams);

@@ -162,7 +162,7 @@ export const getJobsByJobType = async (
     startDate,
     endDate,
     page = 1,
-    limit = 10,
+    limit = 36,
   } = {}
 ) => {
   // Define initial form of queries

@@ -218,7 +218,7 @@ const getAllPipelines = async (req, res) => {
     // Handle and validate query params
     const filterParams = parseFilterParams(req.query, {
       defaultSortBy: 'created_at',
-      defaultLimit: 100,
+      defaultLimit: 36,
     });
 
     const result = await pipelineModel.getAllPipelines(filterParams);

@@ -118,7 +118,7 @@ export const getAllPipelines = async ({
   startDate,
   endDate,
   page = 1,
-  limit = 100,
+  limit = 36,
 } = {}) => {
   // Define base queries
   const baseQuery = `SELECT * FROM pipelines`;
