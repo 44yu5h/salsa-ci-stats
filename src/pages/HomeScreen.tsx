@@ -1,7 +1,7 @@
 import type { ChartDataSeries } from '@/components/ui/LineChart';
 
 import { useState, useEffect } from 'react';
-import { Spinner } from '@heroui/react';
+import { Spacer, Spinner } from '@heroui/react';
 import { useNavigate } from 'react-router-dom';
 
 import NavigationBar from '@/components/NavigationBar';
@@ -106,13 +106,20 @@ export default function HomeScreen() {
         <CustomCard isBodyCardTransparent={true}>
           <div className='px-8 justify-between flex'>
             <div className='mb-4 px-8'>
-              <h1 className='text-4xl font-bold mb-2'>
-                Greetings, Maintainer!
-              </h1>
-              <p className='text-default-500 text-base'>
-                Behind every great package is a great CI
+              <h1 className='text-4xl font-bold mb-2'>Salsa CI Statistics</h1>
+              <p className='flex-wrap text-lg text-default-500'>
+                Statistics about public{' '}
+                <a
+                  href='https://salsa.debian.org/salsa-ci-team/pipeline'
+                  className='text-slate-600 underline'
+                >
+                  Salsa CI pipeline
+                </a>{' '}
+                runs to help detect overload, excessive usage, project-wide
+                Salsa CI health and potential systemic regressions.
               </p>
             </div>
+            <Spacer className='lg:min-w-0 xl:min-w-28 2xl:min-w-96' />
             {/* Quick overview stats */}
             <div className='flex gap-12 pr-10'>
               <div>

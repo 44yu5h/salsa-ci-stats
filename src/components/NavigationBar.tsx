@@ -41,7 +41,7 @@ const NavigationBar = () => {
       <NavbarBrand>
         <Link to='/' className='flex items-center gap-4 focus:outline-none'>
           <img alt='Logo' className='h-7 w-7 mx-4' src={Logo} />
-          <h1 className='text-2xl'>Salsa CI Pipeline</h1>
+          <h1 className='text-2xl'>Salsa Status</h1>
         </Link>
       </NavbarBrand>
       <NavbarContent justify='end' className='flex items-center justify-center'>
