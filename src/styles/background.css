@@ -13,3 +13,12 @@
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
+.bg-grid-light {
+  background-color: #e1e1eb;
+  background-image:
+    linear-gradient(to right, #c4c3cb 1px, transparent 1px),
+    linear-gradient(to bottom, #c4c3cb 1px, transparent 1px);
+  background-size: 6rem 4rem;
+  background-repeat: repeat;
+}
