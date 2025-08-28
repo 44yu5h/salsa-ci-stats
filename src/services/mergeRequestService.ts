@@ -5,7 +5,7 @@ import { mergeRequestsAPI, type MergeRequest } from './api';
 export type { MergeRequest };
 
 export const fetchMergeRequests = async (
-  durationKey: string = '7d'
+  durationKey: string = '24h'
 ): Promise<MergeRequest[]> => {
   try {
     const response = await mergeRequestsAPI.getByDuration(durationKey);
@@ -17,7 +17,7 @@ export const fetchMergeRequests = async (
 };
 
 // Hook to fetch and manage merge requests with
-export const useMergeRequests = (durationKey: string = '7d') => {
+export const useMergeRequests = (durationKey: string = '24h') => {
   const [mergeRequests, setMergeRequests] = useState<MergeRequest[]>([]);
   const [error, setError] = useState<string | null>(null);
 

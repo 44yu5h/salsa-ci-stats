@@ -26,7 +26,7 @@ export default function PipelinesScreen() {
   const [totalPipelines, setTotalPipelines] = useState(0);
 
   // Chart related states
-  const [selectedDuration, setSelectedDuration] = useState('7d');
+  const [selectedDuration, setSelectedDuration] = useState('24h');
   const [chartLoading, setChartLoading] = useState(true);
   const [chartData, setChartData] = useState<ChartDataSeries[]>([]);
   const [chartError, setChartError] = useState<string | null>(null);
