@@ -3,7 +3,7 @@ import { Button, Chip, Divider, Link, Tooltip } from '@heroui/react';
 import { LuPackage2 } from 'react-icons/lu';
 import { CgTag } from 'react-icons/cg';
 import { IoMail } from 'react-icons/io5';
-import { FiFileText } from 'react-icons/fi';
+import { BsFileEarmarkTextFill } from 'react-icons/bs';
 
 import GitlabChips from '@/components/ui/GitlabChips';
 import { GitlabIcon } from '@/components/icons';
@@ -11,6 +11,7 @@ import { CIStatus } from '@/utils/statusUtils';
 import { formatDuration } from '@/utils/formatters';
 
 interface PackageInfo {
+  id: number;
   name: string;
   isActive?: boolean;
   version?: string;
@@ -81,7 +82,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
   const entityUrl = jobUrl ?? pipelineUrl ?? projectWebUrl ?? null;
 
   // Build yaml route if we know the project id
-  const yamlProjectId = projectId ?? jobInfo?.project_id;
+  const yamlProjectId = packageInfo?.id;
   const yamlUrl = yamlProjectId
     ? `/projects/${yamlProjectId}/ci-config`
     : undefined;
@@ -316,11 +317,10 @@ const EntityCard: React.FC<EntityCardProps> = ({
                 as={Link}
                 radius='full'
                 href={yamlUrl}
-                className='bg-white bg-opacity-40'
+                className='bg-white bg-opacity-40 text-slate-500'
                 title='View CI Merged YAML'
-              >
-                <FiFileText size={22} />
-              </Button>
+                startContent={<BsFileEarmarkTextFill size={20} />}
+              />
             )}
 
             {/* <Divider orientation='vertical' className='h-8' /> */}
