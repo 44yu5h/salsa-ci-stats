@@ -1,6 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
 
-import IndexPage from '@/pages/index';
 import MaintenanceScreen from '@/components/MaintenanceScreen';
 import DesktopOnlyView from '@/components/DesktopOnlyView';
 import HomeScreen from '@/pages/HomeScreen';
@@ -20,7 +19,6 @@ function App() {
   const appRoutes = (
     <Routes>
       <Route path='/' element={<HomeScreen />} />
-      <Route path='/dashboard' element={<IndexPage />} />
       <Route path='/job-types'>
         <Route index element={<JobTypesScreen />} />
         <Route path=':jobTypeName' element={<JobTypeDetailsScreen />} />
