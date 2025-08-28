@@ -39,7 +39,7 @@ export default function CustomCard({
   return (
     <div className='container mx-auto px-6 py-12'>
       <div className='grid w-full grid-cols-[1fr,auto] items-stretch gap-4 [&>*]:min-w-0'>
-        <Card className='rounded-[38px] bg-[rgba(255,255,255,0.35)] shadow-none'>
+        <Card className='rounded-[38px] bg-[rgba(255,255,255,0.35)] shadow-none backdrop-blur-sm'>
           <div className='p-4'>
             {/* card header */}
             {hasHeader && (
@@ -93,7 +93,7 @@ export default function CustomCard({
         </Card>
         {/* Toggle buttons */}
         {switchCardButtons && (
-          <div className='flex flex-col gap-2 p-4 justify-start bg-[rgba(255,255,255,0.35)] rounded-full'>
+          <div className='flex flex-col gap-2 p-4 justify-start bg-[rgba(255,255,255,0.35)] rounded-full backdrop-blur-sm'>
             {switchCardButtons.map((button, index) => (
               <Button
                 key={index}
