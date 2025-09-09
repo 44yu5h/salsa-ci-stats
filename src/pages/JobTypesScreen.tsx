@@ -27,6 +27,7 @@ export default function JobTypesScreen() {
   const [originFilter, setOriginFilter] = useState<
     'all' | 'salsaci' | 'external'
   >('salsaci');
+  const [sortBy, setSortBy] = useState<string>('name');
 
   useEffect(() => {
     const fetchJobTypes = async () => {
@@ -85,8 +86,26 @@ export default function JobTypesScreen() {
       filtered = filtered.filter((jobType) => jobType.origin === originFilter);
     }
 
+    // Sort by selected field
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'monthly_runs':
+          return (b.stats?.monthly_runs || 0) - (a.stats?.monthly_runs || 0);
+        case 'monthly_ci_minutes':
+          return (b.stats?.monthly_ci_minutes || 0) - (a.stats?.monthly_ci_minutes || 0);
+        case 'monthly_avg_duration':
+          return (b.stats?.monthly_avg_duration || 0) - (a.stats?.monthly_avg_duration || 0);
+        case 'success_rate':
+          return (b.stats?.success_rate || 0) - (a.stats?.success_rate || 0);
+        default:
+          return a.name.localeCompare(b.name);
+      }
+    });
+
     return filtered;
-  }, [jobTypes, filterValue, originFilter]);
+  }, [jobTypes, filterValue, originFilter, sortBy]);
 
   const handleJobTypeClick = (jobTypeName: string) => {
     navigate(`/job-types/${jobTypeName}`);
@@ -122,7 +141,7 @@ export default function JobTypesScreen() {
               <Input
                 isClearable
                 radius='full'
-                className='w-full max-w-sm'
+                className='lg:w-full w-48'
                 size='lg'
                 placeholder='Search'
                 startContent={<SearchIcon className='text-slate-500' />}
@@ -131,10 +150,26 @@ export default function JobTypesScreen() {
               />
               <div>
                 <Select
+                  label='Sort by'
+                  size='sm'
+                  radius='full'
+                  className='w-36 lg:w-44'
+                  style={{ padding: '0 25px' }}
+                  onChange={(e) => setSortBy(e.target.value)}
+                >
+                  <SelectItem key='name'>Name</SelectItem>
+                  <SelectItem key='monthly_runs'>Monthly Runs</SelectItem>
+                  <SelectItem key='monthly_ci_minutes'>CI Minutes</SelectItem>
+                  <SelectItem key='monthly_avg_duration'>Avg Duration</SelectItem>
+                  <SelectItem key='success_rate'>Success Rate</SelectItem>
+                </Select>
+              </div>
+              <div>
+                <Select
                   label='Origin'
                   size='sm'
                   radius='full'
-                  className='w-40'
+                  className='w-32'
                   style={{ padding: '0 25px' }}
                   onChange={(e) =>
                     setOriginFilter(
