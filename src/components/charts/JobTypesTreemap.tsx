@@ -26,12 +26,19 @@ export default function JobTypesTreemap({
   const series = useMemo(() => {
     if (!salsaJobTypes.length) return [];
 
+    // Find the maximum monthly runs across all job types
+    const maxRuns = Math.max(...salsaJobTypes.map(jt => jt.stats?.monthly_runs || 0));
+    const hideThreshold = maxRuns * 0.1; // 10% of maximum to prevent clutter
+
     // Group stages
     const stageMap = new Map<string, JobType[]>();
     for (const jt of salsaJobTypes) {
       const stage = jt.stage || 'Unknown';
-      if (!stageMap.has(stage)) stageMap.set(stage, []);
-      stageMap.get(stage)!.push(jt);
+      const runs = jt.stats?.monthly_runs || 0;
+      if (runs >= hideThreshold) {
+        if (!stageMap.has(stage)) stageMap.set(stage, []);
+        stageMap.get(stage)!.push(jt);
+      }
     }
 
     // Reverse stage order to show correct sequence of stages
