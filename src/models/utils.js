@@ -92,7 +92,7 @@ export const getLatestVersionAndMaintainer = async (projectId) => {
       ? tag.name.includes('/')
         ? tag.name.split('/').pop()
         : tag.name
-      : null;
+      : '';
 
     // fetch maintainer from debian/control on default branch
     const filePath = encodeURIComponent('debian/control');
@@ -119,6 +119,6 @@ export const getLatestVersionAndMaintainer = async (projectId) => {
       `Failed to fetch tags for project ${projectId}:`,
       err?.response?.data || err.message
     );
-    return { version: null, maintainer: '' };
+    return { version: '', maintainer: '' };
   }
 };

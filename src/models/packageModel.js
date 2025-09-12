@@ -7,7 +7,7 @@ import { getLatestVersionAndMaintainer } from './utils.js';
 export const packageSchema = Joi.object({
   name: Joi.string().required(),
   project_id: Joi.number().required(),
-  version: Joi.string().required(),
+  version: Joi.string().allow(''),
   description: Joi.string().allow(''),
   maintainer: Joi.string().allow(''),
   status: Joi.string().valid('active', 'deprecated', 'pending').required(),
