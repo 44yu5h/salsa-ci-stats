@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  Button,
   Card,
   CardBody,
   Chip,
@@ -10,6 +11,7 @@ import {
   Select,
   SelectItem,
 } from '@heroui/react';
+import { TbLayoutGridFilled, TbPercentage } from 'react-icons/tb';
 
 import { SearchIcon } from '@/components/icons';
 import NavigationBar from '@/components/NavigationBar';
@@ -18,6 +20,7 @@ import SuccessRateSparkline from '@/components/Sparklines';
 import StatsSummaryGrid from '@/components/microComponents/StatsSummaryGrid';
 import { jobTypesAPI, type JobType } from '@/services/api';
 import JobTypesTreemap from '@/components/charts/JobTypesTreemap';
+import JobTypesStackedStatus from '@/components/charts/JobTypesStackedStatus';
 
 export default function JobTypesScreen() {
   const navigate = useNavigate();
@@ -28,6 +31,9 @@ export default function JobTypesScreen() {
     'all' | 'salsaci' | 'external'
   >('salsaci');
   const [sortBy, setSortBy] = useState<string>('name');
+  const [dataViewMode, setDataViewMode] = useState<'treemap' | 'stacked'>(
+    'treemap'
+  );
 
   useEffect(() => {
     const fetchJobTypes = async () => {
@@ -94,9 +100,15 @@ export default function JobTypesScreen() {
         case 'monthly_runs':
           return (b.stats?.monthly_runs || 0) - (a.stats?.monthly_runs || 0);
         case 'monthly_ci_minutes':
-          return (b.stats?.monthly_ci_minutes || 0) - (a.stats?.monthly_ci_minutes || 0);
+          return (
+            (b.stats?.monthly_ci_minutes || 0) -
+            (a.stats?.monthly_ci_minutes || 0)
+          );
         case 'monthly_avg_duration':
-          return (b.stats?.monthly_avg_duration || 0) - (a.stats?.monthly_avg_duration || 0);
+          return (
+            (b.stats?.monthly_avg_duration || 0) -
+            (a.stats?.monthly_avg_duration || 0)
+          );
         case 'success_rate':
           return (b.stats?.success_rate || 0) - (a.stats?.success_rate || 0);
         default:
@@ -123,8 +135,56 @@ export default function JobTypesScreen() {
           </p>
         </div>
 
-        {/* Treemap component */}
-        <JobTypesTreemap jobTypes={jobTypes} loading={loading} />
+        {/* Treemap / Stacked columns */}
+        <CustomCard
+          title={
+            dataViewMode === 'treemap'
+              ? 'Salsa CI Jobs Treemap'
+              : 'Salsa CI Jobs Success Rates'
+          }
+          description={
+            dataViewMode === 'treemap'
+              ? 'Grouped by stage (size = monthly runs, label shows job name and success rate)'
+              : 'Stacked status columns by job types'
+          }
+          headerContent={
+            <>
+              {/* Data View Mode Button Group */}
+              <div className='flex bg-white bg-opacity-50 rounded-full'>
+                <Button
+                  isIconOnly
+                  radius='full'
+                  size='lg'
+                  className={
+                    dataViewMode === 'treemap'
+                      ? 'text-tint-800 bg-tint-200'
+                      : 'bg-transparent text-zinc-600'
+                  }
+                  startContent={<TbLayoutGridFilled size={20} />}
+                  onPress={() => setDataViewMode('treemap')}
+                />
+                <Button
+                  isIconOnly
+                  radius='full'
+                  size='lg'
+                  className={
+                    dataViewMode === 'stacked'
+                      ? 'text-tint-800 bg-tint-200'
+                      : 'bg-transparent text-zinc-600'
+                  }
+                  startContent={<TbPercentage size={20} />}
+                  onPress={() => setDataViewMode('stacked')}
+                />
+              </div>
+            </>
+          }
+        >
+          {dataViewMode === 'treemap' ? (
+            <JobTypesTreemap jobTypes={jobTypes} loading={loading} />
+          ) : (
+            <JobTypesStackedStatus jobTypes={jobTypes} loading={loading} />
+          )}
+        </CustomCard>
 
         <CustomCard
           isBodyCardTransparent={true}
@@ -160,7 +220,9 @@ export default function JobTypesScreen() {
                   <SelectItem key='name'>Name</SelectItem>
                   <SelectItem key='monthly_runs'>Monthly Runs</SelectItem>
                   <SelectItem key='monthly_ci_minutes'>CI Minutes</SelectItem>
-                  <SelectItem key='monthly_avg_duration'>Avg Duration</SelectItem>
+                  <SelectItem key='monthly_avg_duration'>
+                    Avg Duration
+                  </SelectItem>
                   <SelectItem key='success_rate'>Success Rate</SelectItem>
                 </Select>
               </div>

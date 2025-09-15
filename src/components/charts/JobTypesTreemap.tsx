@@ -5,8 +5,6 @@ import { useMemo } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Spinner } from '@heroui/react';
 
-import CustomCard from '@/components/ui/CustomCard';
-
 interface Props {
   jobTypes: JobType[];
   loading: boolean;
@@ -27,7 +25,9 @@ export default function JobTypesTreemap({
     if (!salsaJobTypes.length) return [];
 
     // Find the maximum monthly runs across all job types
-    const maxRuns = Math.max(...salsaJobTypes.map(jt => jt.stats?.monthly_runs || 0));
+    const maxRuns = Math.max(
+      ...salsaJobTypes.map((jt) => jt.stats?.monthly_runs || 0)
+    );
     const hideThreshold = maxRuns * 0.1; // 10% of maximum to prevent clutter
 
     // Group stages
@@ -119,10 +119,7 @@ export default function JobTypesTreemap({
   };
 
   return (
-    <CustomCard
-      title='Salsa CI Jobs Treemap'
-      description='Grouped by stage (size = monthly runs, label shows job name and success rate)'
-    >
+    <>
       {loading ? (
         <div className='flex justify-center items-center h-[340px]'>
           <Spinner color='primary' size='lg' />
@@ -141,6 +138,6 @@ export default function JobTypesTreemap({
           />
         </div>
       )}
-    </CustomCard>
+    </>
   );
 }
