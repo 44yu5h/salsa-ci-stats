@@ -29,12 +29,11 @@ export default function SuccessRateSparkline({
   >([]);
   const [error, setError] = useState<string | null>(null);
 
-  const currentRate = data.length > 0 ? data[data.length - 1].y : 0;
-  const isUnderDangerThreshold =
-    data.length > 0 &&
-    data[data.length - 1].total > 2 &&
-    currentRate <= dangerThreshold;
-  const chartColor = isUnderDangerThreshold ? '#FCCEBB' : '#9DB2BF';
+  const totalAll = data.reduce((sum, item) => sum + item.total, 0);
+  const passedAll = data.reduce((sum, item) => sum + item.passed, 0);
+  const overallRate = totalAll > 5 ? (passedAll / totalAll) * 100 : 0; // at least 5 job runs
+  const isUnderDangerThreshold = totalAll > 5 && overallRate < dangerThreshold;
+  const chartColor = isUnderDangerThreshold ? '#E8BCCB' : '#9DB2BF';
 
   const series = useMemo(() => [{ name: 'Success Rate', data }], [data]);
 
@@ -157,10 +156,9 @@ export default function SuccessRateSparkline({
     >
       <div
         className='min-w-[30px] text-s flex flex-col items-center justify-center'
-        style={{ color: chartColor }}
       >
-        <p className='text-xs text-gray-300'>today</p>
-        {currentRate}%
+        <p className='text-xs text-gray-400'>overall</p>
+        {Math.round(overallRate)}%
       </div>
       <div
         className='sparkline-container'
