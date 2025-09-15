@@ -33,7 +33,7 @@ export default function JobTypesScreen() {
   >('salsaci');
   const [sortBy, setSortBy] = useState<string>('name');
   const [dataViewMode, setDataViewMode] = useState<'treemap' | 'stacked'>(
-    'treemap'
+    'stacked'
   );
   const [selectedDuration, setSelectedDuration] = useState('24h');
 
