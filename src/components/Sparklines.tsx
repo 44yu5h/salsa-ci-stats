@@ -49,7 +49,7 @@ export default function SuccessRateSparkline({
         zoom: { enabled: false },
       },
       stroke: {
-        curve: 'straight',
+        curve: 'smooth',
         width: 2,
         colors: [chartColor],
       },
@@ -68,7 +68,7 @@ export default function SuccessRateSparkline({
         fixed: { enabled: true, position: 'top', offsetY: 48 },
         enabled: true,
         x: {
-          formatter: (val) => new Date(val).toDateString() || '',
+          formatter: (val) => new Date(val).toLocaleTimeString() || '',
         },
         y: {
           title: { formatter: () => '' },
@@ -86,7 +86,7 @@ export default function SuccessRateSparkline({
         marker: { show: false },
       },
       yaxis: {
-        min: dangerThreshold,
+        min: 5,
         max: 100,
       },
       colors: [chartColor],
@@ -98,7 +98,7 @@ export default function SuccessRateSparkline({
     async function fetchData() {
       try {
         setLoading(true);
-        const response = await statsAPI.getJobTypeStats(jobTypeId, '30d');
+        const response = await statsAPI.getJobTypeStats(jobTypeId, '24h');
 
         if (response.data && response.data.length) {
           const points = response.data.map((day: any) => {
