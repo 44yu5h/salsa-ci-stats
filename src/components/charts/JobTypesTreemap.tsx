@@ -99,8 +99,7 @@ export default function JobTypesTreemap({
         const item = series[seriesIndex].data[dataPointIndex];
 
         return `<div class="p-2">
-          <strong>${item.x}</strong><br/>
-          <p style="color: #aaa;">Last 30 days stats:</p>
+          <strong>${item.x}</strong><br/><hr>
           ${item.y} <i>runs</i><br/>
           ${item.avg_duration > 0 ? `${item.avg_duration} <i>mins avg duration</i><br/>` : ''}
           ${item.success !== null ? `${item.success}% <i>success rate</i><br/>` : ''}

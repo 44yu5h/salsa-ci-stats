@@ -178,9 +178,12 @@ export const jobTypesAPI = {
   getByOrigin: (origin: string) =>
     api.get<JobType[]>(`/job-types/origin/${origin}`),
   getByName: (name: string) => api.get<JobType>(`/job-types/${name}`),
-  getSummaryStats: (ids: number[]) =>
-    api.get<Record<number, SummaryStats>>(`/job-types/summary-stats`, {
-      params: { jobTypeIds: ids.join(',') },
+  getSummaryStats: (params: { jobTypeIds: string; duration?: string }) =>
+    api.get('/job-types/summary-stats', {
+      params: {
+        jobTypeIds: params.jobTypeIds,
+        duration: params.duration,
+      },
     }),
 };
 

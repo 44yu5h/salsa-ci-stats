@@ -21,6 +21,7 @@ import StatsSummaryGrid from '@/components/microComponents/StatsSummaryGrid';
 import { jobTypesAPI, type JobType } from '@/services/api';
 import JobTypesTreemap from '@/components/charts/JobTypesTreemap';
 import JobTypesStackedStatus from '@/components/charts/JobTypesStackedStatus';
+import { DEFAULT_DURATION_OPTIONS } from '@/constants/defaults';
 
 export default function JobTypesScreen() {
   const navigate = useNavigate();
@@ -34,6 +35,7 @@ export default function JobTypesScreen() {
   const [dataViewMode, setDataViewMode] = useState<'treemap' | 'stacked'>(
     'treemap'
   );
+  const [selectedDuration, setSelectedDuration] = useState('24h');
 
   useEffect(() => {
     const fetchJobTypes = async () => {
@@ -53,7 +55,10 @@ export default function JobTypesScreen() {
         // Fetch stats for filtered job types
         if (filteredForStats.length > 0) {
           const ids = filteredForStats.map((jt) => jt.id);
-          const statsRes = await jobTypesAPI.getSummaryStats(ids);
+          const statsRes = await jobTypesAPI.getSummaryStats({
+            jobTypeIds: ids.join(','),
+            duration: selectedDuration,
+          });
           const statsMap = statsRes.data || {};
 
           setJobTypes((prev) =>
@@ -70,7 +75,7 @@ export default function JobTypesScreen() {
     };
 
     fetchJobTypes();
-  }, [originFilter]);
+  }, [originFilter, selectedDuration]);
 
   const filteredJobTypes = useMemo(() => {
     let filtered = [...jobTypes];
@@ -144,17 +149,37 @@ export default function JobTypesScreen() {
           }
           description={
             dataViewMode === 'treemap'
-              ? 'Grouped by stage (size = monthly runs, label shows job name and success rate)'
+              ? `Grouped by stage (size = runs in ${DEFAULT_DURATION_OPTIONS.find((d) => d.key === selectedDuration)?.label.toLowerCase()}, label shows job name and success rate)`
               : 'Stacked status columns by job types'
           }
           headerContent={
-            <>
+            <div className='flex items-center gap-2'>
+              {/* Duration Selector */}
+              <Select
+                size='sm'
+                radius='full'
+                variant='flat'
+                label='Show'
+                style={{ padding: '0 25px' }}
+                selectedKeys={[selectedDuration]}
+                className='w-40'
+                aria-label='Duration'
+                onChange={(e) => setSelectedDuration(e.target.value)}
+              >
+                {DEFAULT_DURATION_OPTIONS.map((option) => (
+                  <SelectItem key={option.key} textValue={option.label}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </Select>
+
               {/* Data View Mode Button Group */}
               <div className='flex bg-white bg-opacity-50 rounded-full'>
                 <Button
                   isIconOnly
                   radius='full'
                   size='lg'
+                  aria-label='Treemap view'
                   className={
                     dataViewMode === 'treemap'
                       ? 'text-tint-800 bg-tint-200'
@@ -167,6 +192,7 @@ export default function JobTypesScreen() {
                   isIconOnly
                   radius='full'
                   size='lg'
+                  aria-label='Stacked status view'
                   className={
                     dataViewMode === 'stacked'
                       ? 'text-tint-800 bg-tint-200'
@@ -176,7 +202,7 @@ export default function JobTypesScreen() {
                   onPress={() => setDataViewMode('stacked')}
                 />
               </div>
-            </>
+            </div>
           }
         >
           {dataViewMode === 'treemap' ? (
