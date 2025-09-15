@@ -70,7 +70,7 @@ const getJobTypesByOrigin = async (req, res) => {
 // Get summary statistics for multiple job types
 const getJobTypesSummaryStats = async (req, res) => {
   try {
-    const { jobTypeIds } = req.query;
+    const { jobTypeIds, duration = '24h' } = req.query;
     const ids = (jobTypeIds || '')
       .toString()
       .split(',')
@@ -82,7 +82,7 @@ const getJobTypesSummaryStats = async (req, res) => {
         .json({ message: 'No jobTypeIds query param provided' });
     }
 
-    const statsMap = await jobTypesModel.getSummaryStats(ids);
+    const statsMap = await jobTypesModel.getSummaryStats(ids, duration);
     return res.status(200).json(statsMap);
   } catch (err) {
     console.error(err);

@@ -1,5 +1,6 @@
 import Joi from 'joi';
 import { pool } from '../config/db.js';
+import { getPeriodForDuration, isValidDuration } from './utils.js';
 
 // Job Type validation schema
 export const jobTypeSchema = Joi.object({
@@ -92,16 +93,15 @@ export const getByOrigin = async (origin) => {
 };
 
 // Summary statistics for multiple job types
-export const getSummaryStats = async (jobTypeIds = []) => {
+export const getSummaryStats = async (jobTypeIds = [], duration = '24h') => {
   if (!Array.isArray(jobTypeIds) || jobTypeIds.length === 0) {
     return {};
   }
 
-  const now = new Date();
-  const thirtyDaysAgo = new Date(now);
-  thirtyDaysAgo.setDate(now.getDate() - 30);
+  if (!isValidDuration(duration)) duration = '24h';
+  const { startDate } = getPeriodForDuration(duration);
 
-  // 30d stats grouped
+  // Stats grouped
   const [monthlyRows] = await pool.query(
     `SELECT
       j.job_type_id,
@@ -114,7 +114,7 @@ export const getSummaryStats = async (jobTypeIds = []) => {
       AND j.started_at >= ?
       AND j.status IN ('success', 'failed')
     GROUP BY j.job_type_id`,
-    [jobTypeIds, thirtyDaysAgo]
+    [jobTypeIds, startDate]
   );
 
   const statsMap = {};
