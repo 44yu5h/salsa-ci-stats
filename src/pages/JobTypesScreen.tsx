@@ -127,6 +127,26 @@ export default function JobTypesScreen() {
     navigate(`/job-types/${jobTypeName}`);
   };
 
+  const DurationSelector = (
+    <Select
+      size='sm'
+      radius='full'
+      variant='flat'
+      label='Show'
+      style={{ padding: '0 25px' }}
+      selectedKeys={[selectedDuration]}
+      className='w-36 lg:w-40'
+      aria-label='Duration'
+      onChange={(e) => setSelectedDuration(e.target.value)}
+    >
+      {DEFAULT_DURATION_OPTIONS.map((option) => (
+        <SelectItem key={option.key} textValue={option.label}>
+          {option.label}
+        </SelectItem>
+      ))}
+    </Select>
+  );
+
   return (
     <div className='min-h-screen bg-grid-light'>
       <NavigationBar />
@@ -154,24 +174,7 @@ export default function JobTypesScreen() {
           headerContent={
             <div className='flex items-center gap-2'>
               {/* Duration Selector */}
-              <Select
-                size='sm'
-                radius='full'
-                variant='flat'
-                label='Show'
-                style={{ padding: '0 25px' }}
-                selectedKeys={[selectedDuration]}
-                className='w-40'
-                aria-label='Duration'
-                onChange={(e) => setSelectedDuration(e.target.value)}
-              >
-                {DEFAULT_DURATION_OPTIONS.map((option) => (
-                  <SelectItem key={option.key} textValue={option.label}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </Select>
-
+              {DurationSelector}
               {/* Data View Mode Button Group */}
               <div className='flex bg-white bg-opacity-50 rounded-full'>
                 <Button
@@ -233,6 +236,7 @@ export default function JobTypesScreen() {
                 value={filterValue}
                 onValueChange={setFilterValue}
               />
+              <div>{DurationSelector}</div>
               <div>
                 <Select
                   label='Sort by'
