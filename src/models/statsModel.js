@@ -421,11 +421,11 @@ export const getProjectStats = async (projectIds) => {
     const successfulRuns = Number(r.successful_runs) || 0;
 
     statsMap[r.project_id] = {
-      monthly_runs: totalRuns,
-      monthly_ci_minutes: Math.round(
+      total_runs: totalRuns,
+      total_ci_minutes: Math.round(
         (Number(r.total_duration_seconds) || 0) / 60
       ),
-      monthly_avg_duration: Math.round(Number(r.avg_duration_seconds) || 0),
+      total_avg_duration: Math.round(Number(r.avg_duration_seconds) || 0),
       success_rate:
         totalRuns > 0 ? Math.round((successfulRuns / totalRuns) * 100) : 100,
     };
