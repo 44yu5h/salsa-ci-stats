@@ -353,6 +353,7 @@ export default function JobTypesScreen() {
                           <SuccessRateSparkline
                             jobTypeId={jobType.id}
                             dangerThreshold={85}
+                            duration={selectedDuration}
                             width={110}
                             height={40}
                           />

@@ -7,6 +7,7 @@ import { statsAPI } from '@/services/api';
 interface SparklineProps {
   jobTypeId: number;
   dangerThreshold?: number;
+  duration?: string;
   width?: number;
   height?: number;
 }
@@ -14,6 +15,7 @@ interface SparklineProps {
 export default function SuccessRateSparkline({
   jobTypeId,
   dangerThreshold = 85,
+  duration = '24h',
   width = 130,
   height = 35,
 }: SparklineProps) {
@@ -67,7 +69,10 @@ export default function SuccessRateSparkline({
         fixed: { enabled: true, position: 'top', offsetY: 48 },
         enabled: true,
         x: {
-          formatter: (val) => new Date(val).toLocaleTimeString() || '',
+          formatter: (val) =>
+            duration === '24h'
+              ? new Date(val).toLocaleTimeString()
+              : new Date(val).toDateString() || '',
         },
         y: {
           title: { formatter: () => '' },
@@ -97,7 +102,7 @@ export default function SuccessRateSparkline({
     async function fetchData() {
       try {
         setLoading(true);
-        const response = await statsAPI.getJobTypeStats(jobTypeId, '24h');
+        const response = await statsAPI.getJobTypeStats(jobTypeId, duration);
 
         if (response.data && response.data.length) {
           const points = response.data.map((day: any) => {
@@ -154,9 +159,7 @@ export default function SuccessRateSparkline({
       role='img'
       aria-label={`Success rate for ${jobTypeId}`}
     >
-      <div
-        className='min-w-[30px] text-s flex flex-col items-center justify-center'
-      >
+      <div className='min-w-[30px] text-s flex flex-col items-center justify-center'>
         <p className='text-xs text-gray-400'>overall</p>
         {Math.round(overallRate)}%
       </div>
