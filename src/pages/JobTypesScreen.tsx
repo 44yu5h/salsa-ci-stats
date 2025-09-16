@@ -316,60 +316,56 @@ export default function JobTypesScreen() {
                   className='rounded-[24px]'
                   onPress={() => handleJobTypeClick(jobType.name)}
                 >
-                  <CardBody className='p-4'>
-                    <div className='flex flex-col h-full'>
-                      {/* Card Header */}
-                      <div className='flex items-center justify-between mb-2'>
-                        <Chip
-                          variant='flat'
-                          className='min-w-0 overflow-clip text-md text-zinc bg-zinc-100 flex-1'
-                        >
-                          {jobType.name}
-                        </Chip>
-                        <Chip
-                          className={
-                            jobType.origin === 'salsaci'
-                              ? 'bg-tint-light text-sm'
-                              : 'bg-slate-200 text-sm'
-                          }
-                          size='sm'
-                          variant='flat'
-                        >
-                          {jobType.origin === 'salsaci'
-                            ? 'Salsa CI'
-                            : 'External'}
-                        </Chip>
-                      </div>
-
-                      {/* Card Body */}
-                      <div className='p-2 flex justify-between'>
-                        {jobType.stage && (
-                          <div className='text-sm flex-col flex'>
-                            <span className='text-gray-400 text-xs'>Stage</span>
-                            {jobType.stage}
-                          </div>
-                        )}
-                        {jobType.origin === 'salsaci' && (
-                          <SuccessRateSparkline
-                            jobTypeId={jobType.id}
-                            dangerThreshold={85}
-                            duration={selectedDuration}
-                            width={110}
-                            height={40}
-                          />
-                        )}
-                      </div>
-
-                      {/* Stats of the job type */}
-                      <StatsSummaryGrid stats={jobType.stats} />
-
-                      {/* Description */}
-                      <div
-                        className='text-sm text-default-500 flex-grow line-clamp-2'
-                        title={jobType.description ?? undefined}
+                  <CardBody className='p-4 flex flex-col h-full'>
+                    {/* Card Header */}
+                    <div className='flex items-center justify-between mb-2'>
+                      <Chip
+                        variant='flat'
+                        className='min-w-0 overflow-clip text-md text-zinc bg-zinc-100 flex-1'
                       >
-                        {jobType.description || 'No description provided'}
-                      </div>
+                        {jobType.name}
+                      </Chip>
+                      <Chip
+                        className={
+                          jobType.origin === 'salsaci'
+                            ? 'bg-tint-light text-sm'
+                            : 'bg-slate-200 text-sm'
+                        }
+                        size='sm'
+                        variant='flat'
+                      >
+                        {jobType.origin === 'salsaci' ? 'Salsa CI' : 'External'}
+                      </Chip>
+                    </div>
+
+                    {/* Card Body */}
+                    <div className='p-2 flex justify-between'>
+                      {jobType.stage && (
+                        <div className='text-sm flex-col flex'>
+                          <span className='text-gray-400 text-xs'>Stage</span>
+                          {jobType.stage}
+                        </div>
+                      )}
+                      {jobType.origin === 'salsaci' && (
+                        <SuccessRateSparkline
+                          jobTypeId={jobType.id}
+                          dangerThreshold={85}
+                          duration={selectedDuration}
+                          width={110}
+                          height={40}
+                        />
+                      )}
+                    </div>
+
+                    {/* Stats of the job type */}
+                    <StatsSummaryGrid stats={jobType.stats} />
+
+                    {/* Description */}
+                    <div
+                      className='text-sm text-default-500 flex-grow line-clamp-2'
+                      title={jobType.description ?? undefined}
+                    >
+                      {jobType.description || 'No description provided'}
                     </div>
                   </CardBody>
                 </Card>
