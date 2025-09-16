@@ -26,14 +26,14 @@ export default function StatsSummaryGrid({
           <div className='flex items-center gap-2'>
             <FiPlay />
             <Tooltip content={`Total runs`}>
-              <span>{stats.monthly_runs} runs</span>
+              <span>{stats.total_runs} runs</span>
             </Tooltip>
           </div>
 
           <div className='flex items-center gap-2'>
             <FiClock />
             <Tooltip content={`Average duration`}>
-              <span>{formatDuration(stats.monthly_avg_duration)}</span>
+              <span>{formatDuration(stats.total_avg_duration)}</span>
             </Tooltip>
           </div>
 
@@ -47,7 +47,7 @@ export default function StatsSummaryGrid({
           <div className='flex items-center gap-2'>
             <TbCalendarClock />
             <Tooltip content={`CI minutes consumed`}>
-              <span>{stats.monthly_ci_minutes} mins</span>
+              <span>{stats.total_ci_minutes} mins</span>
             </Tooltip>
           </div>
         </>

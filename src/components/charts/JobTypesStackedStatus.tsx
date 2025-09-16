@@ -25,19 +25,19 @@ export default function JobTypesStackedStatus({
     if (!salsaJobTypes.length)
       return { categories: [] as string[], series: [] as any[] };
     const selected = salsaJobTypes.sort(
-      (a, b) => (b.stats?.monthly_runs || 0) - (a.stats?.monthly_runs || 0)
+      (a, b) => (b.stats?.total_runs || 0) - (a.stats?.total_runs || 0)
     );
 
     const categories = selected.map((jt) => jt.name);
 
     const passedCounts = selected.map((jt) => {
-      const runs = jt.stats?.monthly_runs || 0;
+      const runs = jt.stats?.total_runs || 0;
       const sr = jt.stats?.success_rate ?? 0;
 
       return Math.round((runs * sr) / 100);
     });
     const failedCounts = selected.map((jt, idx) => {
-      const runs = jt.stats?.monthly_runs || 0;
+      const runs = jt.stats?.total_runs || 0;
 
       return Math.max(0, runs - passedCounts[idx]);
     });

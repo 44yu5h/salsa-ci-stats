@@ -70,9 +70,9 @@ export interface JobType {
 }
 
 export interface SummaryStats {
-  monthly_runs: number;
-  monthly_ci_minutes: number;
-  monthly_avg_duration: number;
+  total_runs: number;
+  total_ci_minutes: number;
+  total_avg_duration: number;
   success_rate: number;
 }
 

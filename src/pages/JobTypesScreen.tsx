@@ -102,17 +102,16 @@ export default function JobTypesScreen() {
       switch (sortBy) {
         case 'name':
           return a.name.localeCompare(b.name);
-        case 'monthly_runs':
-          return (b.stats?.monthly_runs || 0) - (a.stats?.monthly_runs || 0);
-        case 'monthly_ci_minutes':
+        case 'total_runs':
+          return (b.stats?.total_runs || 0) - (a.stats?.total_runs || 0);
+        case 'total_ci_minutes':
           return (
-            (b.stats?.monthly_ci_minutes || 0) -
-            (a.stats?.monthly_ci_minutes || 0)
+            (b.stats?.total_ci_minutes || 0) - (a.stats?.total_ci_minutes || 0)
           );
-        case 'monthly_avg_duration':
+        case 'total_avg_duration':
           return (
-            (b.stats?.monthly_avg_duration || 0) -
-            (a.stats?.monthly_avg_duration || 0)
+            (b.stats?.total_avg_duration || 0) -
+            (a.stats?.total_avg_duration || 0)
           );
         case 'success_rate':
           return (b.stats?.success_rate || 0) - (a.stats?.success_rate || 0);
@@ -244,11 +243,9 @@ export default function JobTypesScreen() {
                   onChange={(e) => setSortBy(e.target.value)}
                 >
                   <SelectItem key='name'>Name</SelectItem>
-                  <SelectItem key='monthly_runs'>Monthly Runs</SelectItem>
-                  <SelectItem key='monthly_ci_minutes'>CI Minutes</SelectItem>
-                  <SelectItem key='monthly_avg_duration'>
-                    Avg Duration
-                  </SelectItem>
+                  <SelectItem key='total_runs'>Monthly Runs</SelectItem>
+                  <SelectItem key='total_ci_minutes'>CI Minutes</SelectItem>
+                  <SelectItem key='total_avg_duration'>Avg Duration</SelectItem>
                   <SelectItem key='success_rate'>Success Rate</SelectItem>
                 </Select>
               </div>

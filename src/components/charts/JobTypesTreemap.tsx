@@ -26,7 +26,7 @@ export default function JobTypesTreemap({
 
     // Find the maximum monthly runs across all job types
     const maxRuns = Math.max(
-      ...salsaJobTypes.map((jt) => jt.stats?.monthly_runs || 0)
+      ...salsaJobTypes.map((jt) => jt.stats?.total_runs || 0)
     );
     const hideThreshold = maxRuns * 0.1; // 10% of maximum to prevent clutter
 
@@ -34,7 +34,7 @@ export default function JobTypesTreemap({
     const stageMap = new Map<string, JobType[]>();
     for (const jt of salsaJobTypes) {
       const stage = jt.stage || 'Unknown';
-      const runs = jt.stats?.monthly_runs || 0;
+      const runs = jt.stats?.total_runs || 0;
       if (runs >= hideThreshold) {
         if (!stageMap.has(stage)) stageMap.set(stage, []);
         stageMap.get(stage)!.push(jt);
@@ -51,10 +51,10 @@ export default function JobTypesTreemap({
         name: stage,
         data: items.map((jt) => ({
           x: jt.name,
-          y: jt.stats?.monthly_runs || 0,
+          y: jt.stats?.total_runs || 0,
           success: jt.stats?.success_rate ?? null,
-          avg_duration: jt.stats?.monthly_avg_duration || 0,
-          total_ci_minutes: jt.stats?.monthly_ci_minutes || 0,
+          avg_duration: jt.stats?.total_avg_duration || 0,
+          total_ci_minutes: jt.stats?.total_ci_minutes || 0,
         })),
       };
     });
