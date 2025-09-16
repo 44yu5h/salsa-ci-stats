@@ -10,8 +10,14 @@ import {
   Input,
   Select,
   SelectItem,
+  Dropdown,
+  DropdownTrigger,
+  DropdownMenu,
+  DropdownItem,
 } from '@heroui/react';
 import { TbLayoutGridFilled, TbPercentage } from 'react-icons/tb';
+import { FaRegCircleDot } from 'react-icons/fa6';
+import { IoFilter } from 'react-icons/io5';
 
 import { SearchIcon } from '@/components/icons';
 import NavigationBar from '@/components/NavigationBar';
@@ -127,6 +133,17 @@ export default function JobTypesScreen() {
     navigate(`/job-types/${jobTypeName}`);
   };
 
+  const IconOnlyButton = (icon: React.ReactNode) => (
+    <Button
+      isIconOnly
+      radius='full'
+      size='lg'
+      aria-label='Sort by'
+      className='bg-white bg-opacity-50'
+      startContent={icon}
+    />
+  );
+
   const DurationSelector = (
     <Select
       size='sm'
@@ -238,38 +255,50 @@ export default function JobTypesScreen() {
               />
               <div>{DurationSelector}</div>
               <div>
-                <Select
-                  label='Sort by'
-                  size='sm'
-                  radius='full'
-                  className='w-36 lg:w-44'
-                  style={{ padding: '0 25px' }}
-                  onChange={(e) => setSortBy(e.target.value)}
-                >
-                  <SelectItem key='name'>Name</SelectItem>
-                  <SelectItem key='total_runs'>Monthly Runs</SelectItem>
-                  <SelectItem key='total_ci_minutes'>CI Minutes</SelectItem>
-                  <SelectItem key='total_avg_duration'>Avg Duration</SelectItem>
-                  <SelectItem key='success_rate'>Success Rate</SelectItem>
-                </Select>
+                {/* Sort dropdown */}
+                <Dropdown>
+                  <DropdownTrigger>
+                    {IconOnlyButton(<IoFilter size={20} />)}
+                  </DropdownTrigger>
+                  <DropdownMenu
+                    aria-label='Sort by'
+                    selectionMode='single'
+                    defaultSelectedKeys={'name'}
+                    selectedKeys={new Set([sortBy])}
+                    onAction={(key) => setSortBy(String(key))}
+                  >
+                    <DropdownItem key='name'>Name</DropdownItem>
+                    <DropdownItem key='total_runs'>Total Runs</DropdownItem>
+                    <DropdownItem key='total_ci_minutes'>
+                      CI Minutes
+                    </DropdownItem>
+                    <DropdownItem key='total_avg_duration'>
+                      Avg Duration
+                    </DropdownItem>
+                    <DropdownItem key='success_rate'>Success Rate</DropdownItem>
+                  </DropdownMenu>
+                </Dropdown>
               </div>
               <div>
-                <Select
-                  label='Origin'
-                  size='sm'
-                  radius='full'
-                  className='w-32'
-                  style={{ padding: '0 25px' }}
-                  onChange={(e) =>
-                    setOriginFilter(
-                      e.target.value as 'all' | 'salsaci' | 'external'
-                    )
-                  }
-                >
-                  <SelectItem key='all'>All</SelectItem>
-                  <SelectItem key='salsaci'>Salsa CI</SelectItem>
-                  <SelectItem key='external'>External</SelectItem>
-                </Select>
+                {/* Origin dropdown */}
+                <Dropdown>
+                  <DropdownTrigger>
+                    {IconOnlyButton(<FaRegCircleDot size={18} />)}
+                  </DropdownTrigger>
+                  <DropdownMenu
+                    aria-label='Origin'
+                    selectionMode='single'
+                    defaultSelectedKeys={'salsaci'}
+                    selectedKeys={new Set([originFilter])}
+                    onAction={(key) =>
+                      setOriginFilter(key as 'all' | 'salsaci' | 'external')
+                    }
+                  >
+                    <DropdownItem key='all'>All Jobs</DropdownItem>
+                    <DropdownItem key='salsaci'>Salsa CI Jobs</DropdownItem>
+                    <DropdownItem key='external'>External Jobs</DropdownItem>
+                  </DropdownMenu>
+                </Dropdown>
               </div>
             </div>
           }
