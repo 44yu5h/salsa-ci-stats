@@ -1,0 +1,6 @@
+@import './background.css';
+@import 'github-markdown-css/github-markdown-light.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
