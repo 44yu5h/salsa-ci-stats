@@ -6,6 +6,22 @@ To deploy, simply run:
 
     ansible-playbook --verbose --diff deploy.yml
 
+## TLS certificate management
+
+Currently some parts of the Nginx and Certbot configuration are not automated in Ansible. Relevant manual commands to be aware of:
+
+    # View enabled Nginx sites
+    ls -la /etc/nginx/sites-enabled/
+
+    # Validate Nginx settings without reloading service
+    sudo nginx -t
+
+    # Reload Nginx
+    sudo systemctl reload nginx
+
+    # Activate Certbot
+    sudo certbot certonly --nginx -d salsa-ci-stats.debian.net
+
 
 ## Domain management
 
