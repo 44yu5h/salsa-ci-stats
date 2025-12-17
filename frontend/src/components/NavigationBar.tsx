@@ -44,27 +44,20 @@ const NavigationBar = () => {
     <>
       {/* Announcement Bar */}
       {announcementBarEnabled && (
-        <div className='bg-primary text-white py-2 px-4 text-center text-sm'>
-          <span className='bg-zinc-400 text-black px-2 py-0.5 rounded-full font-bold mx-3 text-xs'>
-            BETA
-          </span>
-          We&#39;d love to hear your feedback! Share your thoughts on issue{' '}
+        <div className='bg-primary text-white py-2 px-4 text-center text-sm flex items-center justify-center gap-2'>
+          <img
+            src={Logo}
+            alt='Salsa logo'
+            className='h-3 w-3 brightness-0 invert'
+          />
+          <span>Contributions welcome at</span>
           <a
-            href='https://salsa.debian.org/salsa-ci-team/pipeline/-/issues/413'
+            href='https://salsa.debian.org/salsa-ci-team/stats'
             className='underline'
             target='_blank'
             rel='noopener noreferrer'
           >
-            #413
-          </a>{' '}
-          or{' '}
-          <a
-            href='https://matrix.to/#/%23salsaci:matrix.debian.social'
-            className='underline'
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            #salsaci
+            salsa-ci-team/stats
           </a>
         </div>
       )}
