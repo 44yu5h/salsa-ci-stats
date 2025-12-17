@@ -27,7 +27,10 @@ import StatsSummaryGrid from '@/components/microComponents/StatsSummaryGrid';
 import { jobTypesAPI, type JobType } from '@/services/api';
 import JobTypesTreemap from '@/components/charts/JobTypesTreemap';
 import JobTypesStackedStatus from '@/components/charts/JobTypesStackedStatus';
-import { DEFAULT_DURATION_OPTIONS } from '@/constants/defaults';
+import {
+  DEFAULT_DURATION_OPTIONS,
+  DEFAULT_LINE_CHART_DURATION,
+} from '@/constants/defaults';
 
 export default function JobTypesScreen() {
   const navigate = useNavigate();
@@ -41,7 +44,9 @@ export default function JobTypesScreen() {
   const [dataViewMode, setDataViewMode] = useState<'treemap' | 'stacked'>(
     'stacked'
   );
-  const [selectedDuration, setSelectedDuration] = useState('24h');
+  const [selectedDuration, setSelectedDuration] = useState(
+    DEFAULT_LINE_CHART_DURATION
+  );
 
   useEffect(() => {
     const fetchJobTypes = async () => {

@@ -11,6 +11,7 @@ import LineChart from '@/components/ui/LineChart';
 import { statsAPI, jobTypesAPI, type JobType } from '@/services/api';
 import { fetchPipelineStats } from '@/services/statsService';
 import { formatDateByDuration } from '@/utils/formatters';
+import { DEFAULT_LINE_CHART_DURATION } from '@/constants/defaults';
 
 export default function HomeScreen() {
   const navigate = useNavigate();
@@ -27,7 +28,9 @@ export default function HomeScreen() {
   const [jobTypesLoading, setJobTypesLoading] = useState(true);
 
   // Pipeline stats state
-  const [selectedDuration, setSelectedDuration] = useState('24h');
+  const [selectedDuration, setSelectedDuration] = useState(
+    DEFAULT_LINE_CHART_DURATION
+  );
   const [chartLoading, setChartLoading] = useState(true);
   const [chartData, setChartData] = useState<ChartDataSeries[]>([]);
   const [chartError, setChartError] = useState<string | null>(null);

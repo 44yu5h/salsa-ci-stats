@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import ReactApexChart from 'react-apexcharts';
 
 import { statsAPI } from '@/services/api';
+import { DEFAULT_LINE_CHART_DURATION } from '@/constants/defaults';
 
 interface SparklineProps {
   jobTypeId: number;
@@ -15,7 +16,7 @@ interface SparklineProps {
 export default function SuccessRateSparkline({
   jobTypeId,
   dangerThreshold = 85,
-  duration = '24h',
+  duration = DEFAULT_LINE_CHART_DURATION,
   width = 130,
   height = 35,
 }: SparklineProps) {
