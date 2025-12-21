@@ -6,6 +6,7 @@ import packagesRoute from './packagesRoute.js';
 import jobTypesRoute from './jobTypesRoute.js';
 import statsRoute from './statsRoute.js';
 import jobsRoute from './jobsRoute.js';
+import chatRoute from './chatRoute.js';
 
 const router = express.Router();
 
@@ -17,6 +18,7 @@ router.use('/packages', packagesRoute);
 router.use('/job-types', jobTypesRoute);
 router.use('/stats', statsRoute);
 router.use('/jobs', jobsRoute);
+router.use('/chat', chatRoute);
 
 router.use('/', (req, res) => {
   res.status(200).send('Welcome to Salsa CI Stats API v1!');
