@@ -23,6 +23,7 @@ const NavigationBar = () => {
     { href: '/pipelines', label: 'Pipelines' },
     { href: '/job-types', label: 'Job Types' },
     { href: '/projects', label: 'Projects' },
+    { href: '/chat', label: 'CI Assistant' },
   ];
 
   const handleNavigation = (href: string) => {
