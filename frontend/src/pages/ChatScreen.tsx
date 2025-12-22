@@ -4,9 +4,11 @@ import {
   ThreadPrimitive,
   ComposerPrimitive,
   MessagePrimitive,
+  AssistantIf,
 } from '@assistant-ui/react';
 import { Button } from '@heroui/react';
 import { LuSend } from 'react-icons/lu';
+import { HashLoader } from 'react-spinners';
 import MarkdownIt from 'markdown-it';
 import highlightjs from 'markdown-it-highlightjs';
 import 'highlight.js/styles/foundation.css';
@@ -58,6 +60,16 @@ function Thread() {
                   <MessagePrimitive.Content
                     components={{ Text: MarkdownText }}
                   />
+                  <AssistantIf
+                    condition={({ message }) =>
+                      message.status?.type === 'running' &&
+                      message.content.length === 0
+                    }
+                  >
+                    <div className='opacity-60'>
+                      <HashLoader size={24} speedMultiplier={1.7} />
+                    </div>
+                  </AssistantIf>
                 </div>
               </MessagePrimitive.Root>
             ),
