@@ -7,14 +7,31 @@ import {
 } from '@assistant-ui/react';
 import { Button } from '@heroui/react';
 import { LuSend } from 'react-icons/lu';
+import MarkdownIt from 'markdown-it';
+import highlightjs from 'markdown-it-highlightjs';
+import 'highlight.js/styles/foundation.css';
 
 import NavigationBar from '@/components/NavigationBar';
 import { ChatApiAdapter } from '@/services/chatAdapter';
 
+const md = new MarkdownIt({
+  breaks: true,
+  linkify: true,
+  typographer: true,
+  html: true,
+}).use(highlightjs);
+
+const MarkdownText = ({ text }: { text: string }) => (
+  <div
+    dangerouslySetInnerHTML={{ __html: md.render(text) }}
+    className='markdown-body'
+  />
+);
+
 function Thread() {
   return (
     <ThreadPrimitive.Root className='flex flex-col h-full'>
-      <ThreadPrimitive.Viewport className='flex-1 overflow-y-auto p-6'>
+      <ThreadPrimitive.Viewport className='flex-1 overflow-y-auto py-6 px-10'>
         <ThreadPrimitive.Empty>
           <div className='flex flex-col items-center justify-center h-full text-center p-8'>
             <h2 className='text-2xl font-semibold text-slate-800 mb-2'>
@@ -36,9 +53,11 @@ function Thread() {
               </MessagePrimitive.Root>
             ),
             AssistantMessage: () => (
-              <MessagePrimitive.Root className='mb-6'>
+              <MessagePrimitive.Root className='mb-8 mr-6'>
                 <div className='prose prose-slate max-w-none'>
-                  <MessagePrimitive.Content />
+                  <MessagePrimitive.Content
+                    components={{ Text: MarkdownText }}
+                  />
                 </div>
               </MessagePrimitive.Root>
             ),
@@ -70,7 +89,7 @@ export default function ChatScreen() {
   return (
     <div className='min-h-screen bg-grid-light'>
       <NavigationBar />
-      <main className='container text-center mx-auto xl:px-6 pt-4 pb-16'>
+      <main className='container text-center mx-auto xl:px-6 pt-4'>
         <div className='mb-6'>
           <h1 className='text-4xl font-bold text-primary mb-2'>
             Salsa CI Assistant
@@ -84,7 +103,7 @@ export default function ChatScreen() {
           </p>
         </div>
 
-        <div className='bg-white/50 backdrop-blur-[1px] rounded-[38px] text-start shadow-lg overflow-hidden mx-auto w-full max-w-4xl'>
+        <div className='bg-white/65 backdrop-blur-[1px] rounded-[38px] text-start shadow-lg overflow-hidden mx-auto w-full max-w-5xl'>
           <AssistantRuntimeProvider runtime={runtime}>
             <div className='h-[calc(100vh-260px)] min-h-[500px]'>
               <Thread />
