@@ -131,7 +131,9 @@ export default function HomeScreen() {
               <div>
                 <h3 className='text-xl font-semibold'>Packages</h3>
                 <p className='text-sm text-default-500'>With CI enabled</p>
-                <p className='text-3xl font-bold mt-2'>{stats.packagesCount}</p>
+                <p className='text-3xl font-bold mt-2'>
+                  {stats.packagesCount.toLocaleString()}
+                </p>
               </div>
 
               <div>
@@ -140,16 +142,18 @@ export default function HomeScreen() {
                   Success rate: {stats.successRate}%
                 </p>
                 <p className='text-3xl font-bold mt-2'>
-                  {stats.pipelinesCount}
+                  {stats.pipelinesCount.toLocaleString()}
                 </p>
               </div>
 
               <div>
                 <h3 className='text-xl font-semibold'>Jobs</h3>
                 <p className='text-sm text-default-500'>
-                  Across {stats.jobTypesCount} types
+                  Across {stats.jobTypesCount} job types
                 </p>
-                <p className='text-3xl font-bold mt-2'>{stats.jobsCount}</p>
+                <p className='text-3xl font-bold mt-2'>
+                  {stats.jobsCount.toLocaleString()}
+                </p>
               </div>
 
               <div>
@@ -157,9 +161,11 @@ export default function HomeScreen() {
                   CI Minutes
                 </h3>
                 <p className='text-sm text-default-500'>
-                  Consumed {Math.floor(stats.ciMinutes / 60)} hrs.
+                  Consumed {Math.floor(stats.ciMinutes / 60).toLocaleString()} hours
                 </p>
-                <p className='text-3xl font-bold mt-2'>{stats.ciMinutes}</p>
+                <p className='text-3xl font-bold mt-2'>
+                  {stats.ciMinutes.toLocaleString()}
+                </p>
               </div>
             </div>
           </div>
