@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { PiMatrixLogo } from 'react-icons/pi';
 import {
   Button,
   Navbar,
@@ -44,13 +45,13 @@ const NavigationBar = () => {
     <>
       {/* Announcement Bar */}
       {announcementBarEnabled && (
-        <div className='bg-primary text-white py-2 px-4 text-center text-sm flex items-center justify-center gap-2'>
+        <div className='bg-primary text-white py-2 px-4 text-center text-sm flex items-center justify-center gap-1.5'>
+          Contributions welcome at
           <img
             src={Logo}
             alt='Salsa logo'
-            className='h-3 w-3 brightness-0 invert'
+            className='h-2.5 w-2.5 brightness-0 invert'
           />
-          <span>Contributions welcome at</span>
           <a
             href='https://salsa.debian.org/salsa-ci-team/stats'
             className='underline'
@@ -58,6 +59,16 @@ const NavigationBar = () => {
             rel='noopener noreferrer'
           >
             salsa-ci-team/stats
+          </a>
+          and queries at
+          <PiMatrixLogo />
+          <a
+            href='https://matrix.to/#/#salsaci:matrix.debian.social'
+            className='underline'
+            target='_blank'
+            rel='noopener noreferrer'
+          >
+            #salsaci
           </a>
         </div>
       )}
@@ -73,7 +84,7 @@ const NavigationBar = () => {
           justify='end'
           className='flex items-center justify-center'
         >
-          <div className='flex bg-[rgba(255,255,255,0.35)] rounded-full p-1 gap-4 my-2'>
+          <div className='flex bg-[rgba(255,255,255,0.35)] rounded-full p-1 gap-2 my-2'>
             {navigationItems.map((item) => (
               <NavbarItem key={item.label}>
                 {item.href ? (

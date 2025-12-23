@@ -38,3 +38,7 @@ See [backend/](backend/).
 ## Frontend application
 
 See [frontend/](frontend/).
+
+## Matrix/IRC
+
+Salsa CI room: [#salsaci:matrix.debian.social](https://matrix.to/#/#salsaci:matrix.debian.social)
