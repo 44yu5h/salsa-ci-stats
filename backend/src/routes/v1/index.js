@@ -19,7 +19,7 @@ router.use('/stats', statsRoute);
 router.use('/jobs', jobsRoute);
 
 router.use('/', (req, res) => {
-  res.status(200).send('Welcome to Salsa Status API v1!');
+  res.status(200).send('Welcome to Salsa CI Stats API v1!');
 });
 
 export default router;
