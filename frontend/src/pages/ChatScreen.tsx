@@ -7,7 +7,10 @@ import {
   AssistantIf,
 } from '@assistant-ui/react';
 import { Button } from '@heroui/react';
-import { LuSend } from 'react-icons/lu';
+import { LuSend, LuScrollText } from 'react-icons/lu';
+import { PiListChecksBold } from 'react-icons/pi';
+import { LuFileCode2 } from 'react-icons/lu';
+import { MdOutlineAutoFixHigh } from 'react-icons/md';
 import { HashLoader } from 'react-spinners';
 import MarkdownIt from 'markdown-it';
 import highlightjs from 'markdown-it-highlightjs';
@@ -31,6 +34,31 @@ const MarkdownText = ({ text }: { text: string }) => (
 );
 
 function Thread() {
+  const suggestions = [
+    {
+      prompt: 'How do I enable and use Salsa CI for my package?',
+      label: 'Use Salsa CI in my project',
+      icon: <LuFileCode2 className='w-6 h-6 mb-3 text-green-600' />,
+    },
+    {
+      prompt: 'Summary of Jobs that run by default in Salsa CI',
+      label: 'List jobs in Salsa CI',
+      icon: <PiListChecksBold className='w-6 h-6 mb-3 text-orange-400' />,
+    },
+    {
+      prompt:
+        'Help me understand my CI job logs. Ask me to send what you need and what to look for',
+      label: 'Help understand CI logs',
+      icon: <LuScrollText className='w-6 h-6 mb-3 text-cyan-600' />,
+    },
+    {
+      prompt:
+        'Help me build a CI config. Ask if I already have a debian/salsa-ci.yml set up, and what are my requirements',
+      label: 'Build my dream config',
+      icon: <MdOutlineAutoFixHigh className='w-6 h-6 mb-3 text-pink-700' />,
+    },
+  ];
+
   return (
     <ThreadPrimitive.Root className='flex flex-col h-full'>
       <ThreadPrimitive.Viewport className='flex-1 overflow-y-auto py-6 px-10'>
@@ -39,9 +67,24 @@ function Thread() {
             <h2 className='text-2xl font-semibold text-slate-800 mb-2'>
               How can I help you?
             </h2>
-            <p className='text-slate-500 max-w-md'>
+            <p className='text-slate-500 max-w-md mb-6'>
               Ask about salsa-ci.yml files, CI pipelines, or Debian packaging.
             </p>
+            <div className='grid grid-cols-2 gap-4 w-full max-w-2xl mt-12'>
+              {suggestions.map((suggestion) => (
+                <ThreadPrimitive.Suggestion
+                  key={suggestion.label}
+                  send
+                  asChild
+                  prompt={suggestion.prompt}
+                >
+                  <button className='flex flex-col items-center justify-center w-full p-6 rounded-2xl border-1.5 bg-white/40 hover:bg-slate-200/50 hover:border-slate-300 text-slate-500 text-md font-medium text-center transition-all duration-200 shadow-sm'>
+                    {suggestion.icon}
+                    <span>{suggestion.label}</span>
+                  </button>
+                </ThreadPrimitive.Suggestion>
+              ))}
+            </div>
           </div>
         </ThreadPrimitive.Empty>
 
