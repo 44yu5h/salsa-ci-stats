@@ -7,6 +7,7 @@ const REPO_URL = 'https://salsa.debian.org/salsa-ci-team/pipeline.git';
 const REPO_DIR = join(process.cwd(), 'data', 'salsa-ci-pipeline');
 const EXCLUDE_EXTENSIONS = ['.png'];
 const EXCLUDE_FILES = ['LICENSE', 'CONTRIBUTORS', 'README-toc'];
+const INCLUDE_FILES = ['pipeline-jobs.yml', 'recipes/debian.yml'];
 
 let miniSearch = null;
 let documents = [];
@@ -68,9 +69,11 @@ function buildIndex() {
 export function search(query, maxResults = 5) {
   if (!miniSearch) return '';
   const results = miniSearch.search(query, { prefix: true, fuzzy: 0.2 });
+  const alwaysInclude = documents.filter((d) => INCLUDE_FILES.includes(d.path));
+
   console.log(results.slice(0, maxResults).map((r) => `${r.path}`));
-  return results
-    .slice(0, maxResults)
+
+  return [...alwaysInclude, ...results.slice(0, maxResults)]
     .map((r) => `--- ${r.path} ---\n${r.content}`)
     .join('\n\n');
 }
