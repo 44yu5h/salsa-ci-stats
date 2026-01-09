@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { PiMatrixLogo } from 'react-icons/pi';
 import {
   Button,
   Navbar,
@@ -44,22 +45,25 @@ const NavigationBar = () => {
     <>
       {/* Announcement Bar */}
       {announcementBarEnabled && (
-        <div className='bg-primary text-white py-2 px-4 text-center text-sm'>
-          <span className='bg-zinc-400 text-black px-2 py-0.5 rounded-full font-bold mx-3 text-xs'>
-            BETA
-          </span>
-          We&#39;d love to hear your feedback! Share your thoughts on issue{' '}
+        <div className='bg-primary text-white py-2 px-4 text-center text-sm flex items-center justify-center gap-1.5'>
+          Contributions welcome at
+          <img
+            src={Logo}
+            alt='Salsa logo'
+            className='h-2.5 w-2.5 brightness-0 invert'
+          />
           <a
-            href='https://salsa.debian.org/salsa-ci-team/pipeline/-/issues/413'
+            href='https://salsa.debian.org/salsa-ci-team/stats'
             className='underline'
             target='_blank'
             rel='noopener noreferrer'
           >
-            #413
-          </a>{' '}
-          or{' '}
+            salsa-ci-team/stats
+          </a>
+          and queries at
+          <PiMatrixLogo />
           <a
-            href='https://matrix.to/#/%23salsaci:matrix.debian.social'
+            href='https://matrix.to/#/#salsaci:matrix.debian.social'
             className='underline'
             target='_blank'
             rel='noopener noreferrer'
@@ -73,14 +77,14 @@ const NavigationBar = () => {
         <NavbarBrand>
           <Link to='/' className='flex items-center gap-4 focus:outline-none'>
             <img alt='Logo' className='h-7 w-7 mx-4' src={Logo} />
-            <h1 className='text-2xl'>Salsa Status</h1>
+            <h1 className='text-2xl'>Salsa CI Stats</h1>
           </Link>
         </NavbarBrand>
         <NavbarContent
           justify='end'
           className='flex items-center justify-center'
         >
-          <div className='flex bg-[rgba(255,255,255,0.35)] rounded-full p-1 gap-4 my-2'>
+          <div className='flex bg-[rgba(255,255,255,0.35)] rounded-full p-1 gap-2 my-2'>
             {navigationItems.map((item) => (
               <NavbarItem key={item.label}>
                 {item.href ? (

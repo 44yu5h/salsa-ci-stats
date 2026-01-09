@@ -16,6 +16,7 @@ import {
 } from '@/services/api';
 import { fetchPipelineStats } from '@/services/statsService';
 import { formatDateByDuration } from '@/utils/formatters';
+import { DEFAULT_LINE_CHART_DURATION } from '@/constants/defaults';
 
 export default function PipelinesScreen() {
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
@@ -26,7 +27,9 @@ export default function PipelinesScreen() {
   const [totalPipelines, setTotalPipelines] = useState(0);
 
   // Chart related states
-  const [selectedDuration, setSelectedDuration] = useState('24h');
+  const [selectedDuration, setSelectedDuration] = useState(
+    DEFAULT_LINE_CHART_DURATION
+  );
   const [chartLoading, setChartLoading] = useState(true);
   const [chartData, setChartData] = useState<ChartDataSeries[]>([]);
   const [chartError, setChartError] = useState<string | null>(null);

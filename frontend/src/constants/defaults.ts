@@ -1,4 +1,4 @@
-export const DEFAULT_LINE_CHART_DURATION = '24h';
+export const DEFAULT_LINE_CHART_DURATION = '30d';
 export const DEFAULT_ENTITY_GRID_PAGE_LIMIT = 36;
 export const DEFAULT_SORT = { field: 'started_at', order: 'DESC' };
 

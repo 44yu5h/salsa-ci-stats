@@ -21,6 +21,7 @@ import {
 import { fetchJobTypeStats } from '@/services/statsService';
 import { formatDateByDuration } from '@/utils/formatters';
 import CustomCard from '@/components/ui/CustomCard';
+import { DEFAULT_LINE_CHART_DURATION } from '@/constants/defaults';
 
 export default function JobTypeDetailsScreen() {
   const { jobTypeName } = useParams<{ jobTypeName: string }>();
@@ -34,7 +35,9 @@ export default function JobTypeDetailsScreen() {
   const [totalJobs, setTotalJobs] = useState(0);
 
   // Chart related states
-  const [selectedDuration, setSelectedDuration] = useState('24h');
+  const [selectedDuration, setSelectedDuration] = useState(
+    DEFAULT_LINE_CHART_DURATION
+  );
   const [chartLoading, setChartLoading] = useState(true);
   const [chartData, setChartData] = useState<ChartDataSeries[]>([]);
   const [chartError, setChartError] = useState<string | null>(null);
