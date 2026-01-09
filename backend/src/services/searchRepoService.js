@@ -66,7 +66,7 @@ function buildIndex() {
 }
 
 // Search and return matching file contents
-export function search(query, maxResults = 5) {
+export function search(query, maxResults = 4) {
   if (!miniSearch) return '';
   const results = miniSearch.search(query, { prefix: true, fuzzy: 0.2 });
   const alwaysInclude = documents.filter((d) => INCLUDE_FILES.includes(d.path));
